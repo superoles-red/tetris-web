@@ -523,6 +523,8 @@ function menu(name, { focus = true } = {}) {
   panel.className = (name === 'cover' || name === 'home') ? 'panel cover' : 'panel dialog';
   applyArtVisibility();
   byId('home-settings').hidden = name !== 'home';
+  const settingsFooter = byId('settings-footer');
+  if (settingsFooter) settingsFooter.hidden = !(name === 'settings' && Boolean(rom));
   for (const [key, id] of Object.entries(VIEW_ELEMENTS)) byId(id).hidden = key !== name;
   notice.hidden = true;
   if (name === 'cover') renderCard();
