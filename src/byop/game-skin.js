@@ -49,10 +49,10 @@ export function buildOrnamentFrameUrl(titleBuffer) {
     }
   };
   const corner = block(226, 0);
-  put(flipH(flipV(corner)), 0, 0);            // левый верхний
+  put(flipH(corner), 0, 0);                   // левый верхний = зеркало правого верхнего
   put(corner, slice * 2, 0);                  // правый верхний
   put(flipV(corner), slice * 2, slice * 2);   // правый нижний
-  put(flipH(corner), 0, slice * 2);           // левый нижний
+  put(flipH(flipV(corner)), 0, slice * 2);    // левый нижний = 180° правого верхнего
   const top = block(112, 0);
   put(top, slice, 0);
   put(flipV(top), slice, slice * 2);
