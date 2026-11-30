@@ -262,9 +262,10 @@ export function glyphsFromRom(chr, language = 'en') {
       glyphs.set(ch, glyphFromChr(bank, ch.charCodeAt(0)));
     }
   }
-  // Цифры — оригинальные из ROM (одинаковые для обоих языков интерфейса).
-  for (const ch of '0123456789') {
-    glyphs.set(ch, glyphFromChr(bank, ch.charCodeAt(0)));
+  // Цифры — наш пиксельный шрифт: одинаковые во всех языках и на любом ROM,
+  // чтобы русские и английские рекорды выглядели одинаково.
+  for (const [ch, rows] of BUILTIN_GLYPHS) {
+    if (/[0-9]/.test(ch)) glyphs.set(ch, rowsFromStrings(rows));
   }
   for (const [ch, rows] of BUILTIN_PUNCTUATION) glyphs.set(ch, rowsFromStrings(rows));
   return glyphs;
