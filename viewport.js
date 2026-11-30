@@ -28,6 +28,16 @@ export function bindPhoneInsets() {
       }
     }
     if (height > 0) root.style.setProperty('--phone-app-height', height + 'px');
+    // iOS standalone может отдавать вьюпорт короче экрана (на высоту статус-бара):
+    // тогда низ экрана вне страницы и его не закрасить CSS. Принудительно задаём
+    // высоту layout viewport равной физическому экрану.
+    if (standalone && screen.height >= layoutHeight) {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (meta && !meta.dataset.fullHeight) {
+        meta.dataset.fullHeight = '1';
+        meta.content = `width=device-width, height=${Math.round(screen.height)}, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content`;
+      }
+    }
 
     if (!standalone) {
       root.style.removeProperty('--iphone-status-floor');
