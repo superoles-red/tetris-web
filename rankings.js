@@ -16,6 +16,36 @@ export function recordsKey(sha256) {
   return 'tetris-web:records:' + (sha256 || 'default');
 }
 
+const MODES = ['solo', 'vs', 'with'];
+const highKey = (sha256) => 'tetris-web:mode-high:' + (sha256 || 'default');
+
+/** Хайскоры отдельно по режимам: {solo, vs, with}. */
+export function loadModeHighs(sha256) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(highKey(sha256)));
+    if (saved && typeof saved === 'object') {
+      return Object.fromEntries(MODES.map(mode => [mode, Math.max(0, Number(saved[mode]) || 0)]));
+    }
+  } catch { /* localStorage может быть недоступен */ }
+  return { solo: 0, vs: 0, with: 0 };
+}
+
+export function bumpModeHigh(sha256, mode, score) {
+  const key = MODES.includes(mode) ? mode : 'solo';
+  const highs = loadModeHighs(sha256);
+  if (Number(score) > highs[key]) {
+    highs[key] = Number(score);
+    try { localStorage.setItem(highKey(sha256), JSON.stringify(highs)); } catch { /* ничего */ }
+  }
+  return highs;
+}
+
+/** Лучший результат конкретного режима по сохранённым рекордам. */
+export function bestForMode(records, mode) {
+  return records.reduce((best, entry) => (entry.mode ?? 'solo') === mode
+    ? Math.max(best, entry.score) : best, 0);
+}
+
 export function recordName(record) {
   if (typeof record.name === 'string') return record.name;
   if (Array.isArray(record.initials)) {
@@ -52,6 +82,7 @@ function validResult(entry) {
 
 function validRecord(entry) {
   if (!validResult(entry)) return false;
+  if (entry.mode !== undefined && !MODES.includes(entry.mode)) return false;
   if (typeof entry.name === 'string') {
     return entry.name.trim().length > 0 && limitRecordName(entry.name) === entry.name;
   }
