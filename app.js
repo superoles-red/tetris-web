@@ -1967,3 +1967,43 @@ try {
   console.error(error);
   try { showNotice(translations[settings.language].errEngine); } catch { /* страница пустая */ }
 }
+
+// --- диагностика экрана (?diag=1) — только по явному запросу -----------------
+function mountViewportDiagnostics() {
+  if (!new URLSearchParams(location.search).has('diag')) return;
+  const box = document.createElement('pre');
+  box.id = 'viewport-diag';
+  box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;margin:0;max-width:calc(100% - 12px);'
+    + 'padding:6px 8px;background:rgba(0,0,0,.85);color:#7fff9f;font:10px/1.35 monospace;'
+    + 'white-space:pre-wrap;border:1px solid #7fff9f;pointer-events:none';
+  const top = document.createElement('div');
+  top.style.cssText = 'position:fixed;left:0;right:0;top:0;height:6px;background:#0ff;z-index:9998;pointer-events:none';
+  const bottom = document.createElement('div');
+  bottom.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:6px;background:#f0f;z-index:9998;pointer-events:none';
+  document.body.append(top, box, bottom);
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;visibility:hidden;'
+    + 'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.append(probe);
+  const read = () => {
+    const cs = getComputedStyle(probe);
+    const vv = window.visualViewport;
+    const machine = byId('machine');
+    const game = byId('game');
+    const lines = [
+      `inner ${innerWidth}×${innerHeight}  dpr ${devicePixelRatio}`,
+      `vv ${vv ? `${Math.round(vv.width)}×${Math.round(vv.height)} off ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(3)}` : '—'}`,
+      `screen ${screen.width}×${screen.height}  standalone ${navigator.standalone === true}`,
+      `doc ${document.documentElement.clientWidth}×${document.documentElement.clientHeight} scrollH ${document.documentElement.scrollHeight}`,
+      `env safe T${cs.paddingTop} R${cs.paddingRight} B${cs.paddingBottom} L${cs.paddingLeft}`,
+      `machine ${machine ? `${Math.round(machine.getBoundingClientRect().width)}×${Math.round(machine.getBoundingClientRect().height)}` : '—'}`,
+      `game ${game ? `${Math.round(game.getBoundingClientRect().height)}` : '—'}`,
+    ];
+    box.textContent = lines.join('\n');
+  };
+  read();
+  addEventListener('resize', read);
+  window.visualViewport?.addEventListener('resize', read);
+  setInterval(read, 1000);
+}
+mountViewportDiagnostics();

@@ -63,7 +63,16 @@ img, canvas, .panel { image-rendering: pixelated; }
 /* iOS standalone: 100dvh не включает нижнюю safe-area — растягиваем машину и
    канву до физического низа, чтобы картинка/фон шли от края до края. */
 :root[data-iphone-standalone] #machine {
-  height: calc(100dvh + var(--device-safe-bottom, 0px));
+  /* Разные версии iOS по-разному считают dvh/lvh в standalone: берём максимум,
+     чтобы машина гарантированно доходила до физического низа. */
+  height: max(100dvh, 100lvh, calc(100dvh + var(--device-safe-bottom, 0px)));
+}
+/* Полноэкранный слой паттерна: если viewport всё же короче экрана, закрывает
+   любые щели фоном, а не чёрным. */
+html::before {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; bottom: -100px;
+  z-index: -1; pointer-events: none;
+  background-image: var(--bg-block-dim); background-size: 32px 32px; background-repeat: repeat;
 }
 #machine::before {
   content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
