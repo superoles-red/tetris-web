@@ -935,8 +935,9 @@ function onFrame(buffer, nes, present = true) {
   if ((rawFrames++ % 20) === 0) {
     updateFastForward();
     updateLiveHigh();
-    const vsSkipShown = settings.opponent === 'vs' && !byId('fast-forward').hidden;
-    engine?.setSpeed(vsSkipShown ? 10 : 1);
+    const vsLost = settings.opponent === 'vs'
+      && (activeScene === 'gameover' || activeScene === 'dance' || playerToppedOut());
+    engine?.setSpeed(vsLost ? 50 : 1);
   }
   const canAdvance = scene === 'gameover' && gameOverReady(nes);
   if (gameOverNext.hidden === canAdvance) gameOverNext.hidden = !canAdvance;
@@ -1077,43 +1078,26 @@ function playerToppedOut() {
 function updateFastForward() {
   const button = byId('fast-forward');
   if (!button) return;
-  // Показываем после проигрыша игрока; если эвристика не сработала — не позже
-  // чем через 25 секунд партии, чтобы не ждать доигрывания компьютера.
-  const timedOut = activeScene === 'play' && runClockStart > 0
-    && performance.now() - runClockStart > 25000;
-  const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs'
-    && (activeScene === 'gameover' || activeScene === 'scores'
-      || (activeScene === 'play' && (playerToppedOut() || timedOut)));
+  // Показываем сразу после проигрыша игрока: музыка Game Over закончилась,
+  // пошли танцоры победителя или сработал детект топ-аута.
+  const lost = activeScene === 'gameover' || activeScene === 'dance'
+    || (activeScene === 'play' && playerToppedOut());
+  const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs' && lost;
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
 }
 byId('fast-forward')?.addEventListener('click', () => { void skipVsToRecords(); });
 
 async function skipVsToRecords() {
-  // «Пропустить» в VS: ускоряем партию так, чтобы компьютер доиграл почти
-  // мгновенно, и сразу уходим к записи рекорда.
+  // «Пропустить» — сразу уходим с доигрывания к экрану рекордов (без танцев
+  // и демо компьютера). Партия при этом закрывается.
   if (!engine || mode !== MODE_FULL || settings.opponent !== 'vs') return;
-  const button = byId('fast-forward');
-  if (button) button.disabled = true;
-  engine.setMuted(true);
-  engine.setSpeed(60);
-  const deadline = performance.now() + 45000;
-  try {
-    while (performance.now() < deadline) {
-      await new Promise(requestAnimationFrame);
-      const next = byId('game-over-next');
-      if (next && !next.hidden) next.click();
-      if (view !== 'game') break;
-      if (['record-edit', 'record-confirm', 'records'].includes(overlay.dataset.menu)) break;
-      if (!byId('fast-forward').hidden === false && view === 'game') { /* продолжаем */ }
-    }
-  } finally {
-    engine.setSpeed(1);
-    engine.setMuted(false);
-    if (button) button.disabled = false;
-    updateFastForward();
-    if (view === 'game') menu('records');
-  }
+  engine.setSpeed(1);
+  engine.setMuted(false);
+  releaseAll();
+  engine.setPaused(true);
+  try { await finishCurrentRun(); } catch { /* слот мог исчезнуть */ }
+  menu('records');
 }
 
 async function fastForwardComputer() {
