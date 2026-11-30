@@ -60,6 +60,15 @@ img, canvas, .panel { image-rendering: pixelated; }
 
 /* Машина на весь экран: фон не обрезается safe-зонами. */
 #machine { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; }
+/* Зонд safe-area: даёт реальные пиксели env() для JS-раскладки. */
+#safe-probe {
+  position: absolute; left: 0; top: 0; width: 1px; height: 1px;
+  visibility: hidden; pointer-events: none;
+  padding: var(--device-safe-top, env(safe-area-inset-top, 0px))
+           var(--device-safe-right, env(safe-area-inset-right, 0px))
+           var(--device-safe-bottom, env(safe-area-inset-bottom, 0px))
+           var(--device-safe-left, env(safe-area-inset-left, 0px));
+}
 /* iOS standalone: 100dvh не включает нижнюю safe-area — растягиваем машину и
    канву до физического низа, чтобы картинка/фон шли от края до края. */
 @media (orientation: portrait) {
@@ -115,7 +124,12 @@ html::before {
 }
 /* Панель центрируется по вертикали; при переполнении — прокрутка. */
 #panel { flex: 0 0 auto; margin-block: auto; }
-#settings-footer:not([hidden]) { margin-bottom: auto; }
+#settings-footer {
+  /* «Другой файл» не должен сдвигать окно настроек при центрировании. */
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--device-safe-bottom, 0px) + 10px);
+  margin: 0; display: flex; justify-content: center;
+}
 #overlay.in-game { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 #settings-footer {
   margin-top: 10px; width: min(100%, 386px); text-align: center;

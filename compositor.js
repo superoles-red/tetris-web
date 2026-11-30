@@ -548,13 +548,14 @@ export class Compositor {
     // Инфо-колонка: чуть уже, чтобы колодец стал немного шире.
     let infoW = Math.max(92, Math.min(112, Math.round(w * .25)));
     let fieldW = w - infoW;
-    // Свежие метрики паузы/нижнего ряда (resize бывает до показа игры).
+    // Свежие метрики: safe-area из зонда, резерв — по нижнему ряду.
     const gameRect = this.game.getBoundingClientRect();
-    const pauseRect = document.getElementById('pause-key')?.getBoundingClientRect();
+    const probe = document.getElementById('safe-probe');
+    const probeStyle = probe ? getComputedStyle(probe) : null;
     const rowRect = document.querySelector('.pad .moves')?.getBoundingClientRect();
-    const safeTop = pauseRect ? Math.max(0, Math.round(pauseRect.top - gameRect.top - 8)) : (this.safeTop || 0);
+    const safeTop = probeStyle ? Math.round(parseFloat(probeStyle.paddingTop) || 0) : (this.safeTop || 0);
     const controlsHeight = rowRect
-      ? Math.max(40, Math.round(gameRect.bottom - rowRect.top + 12))
+      ? Math.max(40, Math.round(gameRect.bottom - rowRect.top + 4))
       : (this.controlsHeight || 54);
     const fieldBottom = h - controlsHeight;
     // Верхняя линия: под кнопкой паузы. Колодец и информация начинаются
@@ -564,16 +565,9 @@ export class Compositor {
     const pauseEl = document.getElementById('pause-key');
     const measured = pauseEl ? Math.round(pauseEl.getBoundingClientRect().height) : 0;
     const pauseReserve = measured > 0 ? measured : (this.pauseSize || 46);
-    const pauseTop = safeTop + pad;
+    // Линия верха колодца; пауза стоит прямо над ней, инфо-блок — ниже неё.
+    const contentTop = safeTop + pad + pauseReserve + Math.round(Math.max(8, w * .028));
     let wellGeom = null;
-    // Пауза — в одной строке с HIGH SCORE, её низ = верх колодца и инфы.
-    const topLine = pauseTop + pauseReserve;
-    // Игровой экран (колодец/инфо/хайскор) опускаем чуть ниже паузы.
-    const contentTop = topLine + Math.round(Math.max(8, w * .028));
-    if (this.game) {
-      this.game.style.setProperty('--pause-top', pauseTop + 'px');
-      this.game.style.setProperty('--portrait-top-line', contentTop + 'px');
-    }
     if (this.shared) {
       // Общий колодец слева, NEXT/NEXT CPU/счёт/линии — правой колонкой,
       // начиная с линии верхней границы колодца (как в одиночной игре).
@@ -607,8 +601,15 @@ export class Compositor {
     const centerX = colX + colW / 2;
     const fitScale = (heightLeft) => Math.min(1.35, colW / 46, Math.max(.8, heightLeft / 120));
     let scale = fitScale(fieldBottom - (wellGeom?.top ?? contentTop) - 4 * (18 + 8));
-    // Блок информации начинается ровно с верхней границы колодца.
-    let y = wellGeom ? wellGeom.top : contentTop;
+    // Пауза — прямо над линией верха колодца; блок информации — ниже неё.
+    const wellTopLine = wellGeom?.top ?? contentTop;
+    const pauseTop = Math.max(safeTop + pad, wellTopLine - pauseReserve - 8);
+    const infoTop = wellTopLine + 10;
+    if (this.game) {
+      this.game.style.setProperty('--pause-top', pauseTop + 'px');
+      this.game.style.setProperty('--portrait-top-line', infoTop + 'px');
+    }
+    let y = infoTop;
     if (this.game && wellGeom) {
       this.game.style.setProperty('--well-left', wellGeom.left + 'px');
       this.game.style.setProperty('--well-width', wellGeom.width + 'px');
