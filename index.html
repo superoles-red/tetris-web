@@ -26,6 +26,7 @@
   <main id="machine" aria-label="Tengen Tetris">
     <section id="game" aria-label="Game" hidden data-scene="boot">
       <div id="screen"><canvas id="picture" aria-label="Tetris playfield and statistics"></canvas></div>
+      <div id="live-high" aria-hidden="true" hidden></div>
       <button class="action primary" id="game-over-next" type="button" data-i18n="showResults" hidden></button>
       <button id="fast-forward" class="action" type="button" hidden></button>
       <div id="result-bar" hidden>
@@ -141,6 +142,7 @@
 
         <div class="screen" id="records-menu" hidden>
           <h1 data-i18n="records"></h1>
+          <p id="records-high" class="records-high" hidden></p>
           <p id="records-empty" class="empty" hidden data-i18n="emptyRecords"></p>
           <table id="records-table" hidden>
             <thead>

@@ -97,6 +97,7 @@ export class Engine {
       if (this.emitAudio) this.audio.write(left, right);
     });
     this.tick = this.tick.bind(this);
+    this.speed = 1;
   }
 
   /**
@@ -200,6 +201,8 @@ export class Engine {
     this.setRomLanguage(language);
   }
 
+  setSpeed(value) { this.speed = Math.max(1, Math.min(60, Math.round(value) || 1)); }
+
   setPaused(value) {
     this.paused = Boolean(value);
     if (this.paused) {
@@ -287,9 +290,11 @@ export class Engine {
           continue;
         }
         this.mix.flushTrack();
-        this.#runFrame(this.present);
+        for (let step = 0; step < this.speed; step++) {
+          this.#runFrame(this.present && step === this.speed - 1);
+          this.totalFrames++;
+        }
         this.mix.advancePlaylist();
-        this.totalFrames++;
         for (const name of this.pendingReleases) {
           if (this.totalFrames - this.heldSince.get(name) >= 2) this.release(name);
         }

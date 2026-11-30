@@ -10,7 +10,8 @@ import { bindPhoneInsets } from './viewport.js';
 import { openSavedRun, saveOnExit, clearExitBackup } from './saved-run.js';
 import {
   loadRecords, addRecord, clearRecords, recordName, limitRecordName,
-  seedRanking, editingRecord, readRankedResult, recordsKey
+  seedRanking, editingRecord, readRankedResult, recordsKey,
+  loadModeHighs, bumpModeHigh, bestForMode
 } from './rankings.js';
 import { openStore } from './src/byop/store.js';
 import {
@@ -29,6 +30,20 @@ import { extractNesFromZip, looksLikeZip } from './src/byop/zip.js';
 bindPhoneInsets();
 
 const byId = (id) => document.getElementById(id);
+const runMode = () => (settings.opponent === 'vs' || settings.opponent === 'with' ? settings.opponent : 'solo');
+function modeHighScore() {
+  if (!rom) return 0;
+  const mode = runMode();
+  return Math.max(loadModeHighs(rom.sha)[mode], bestForMode(records, mode));
+}
+function updateLiveHigh() {
+  const el = byId('live-high');
+  if (!el) return;
+  const visible = mode === MODE_FULL && view === 'game' && Boolean(rom) &&
+    ['solo', 'vs', 'with'].includes(runMode());
+  el.hidden = !visible;
+  if (visible) el.textContent = `${t.highScore}\n${modeHighScore()}`;
+}
 const SETTINGS_KEY = 'tetris-web:settings';
 const INSTALL_CHOICE_KEY = 'tetris-web:install-choice';
 const SAVE_INTERVAL = 6000;
@@ -915,7 +930,12 @@ function onFrame(buffer, nes, present = true) {
     home();
     return;
   }
-  if ((rawFrames++ % 20) === 0) updateFastForward();
+  if ((rawFrames++ % 20) === 0) {
+    updateFastForward();
+    updateLiveHigh();
+    engine?.setSpeed(settings.opponent === 'vs'
+      && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut())) ? 10 : 1);
+  }
   const canAdvance = scene === 'gameover' && gameOverReady(nes);
   if (gameOverNext.hidden === canAdvance) gameOverNext.hidden = !canAdvance;
   const showResults = scene === 'scores';
@@ -1002,6 +1022,7 @@ function resume() {
 function pause(save = true) {
   if (view !== 'game') return;
   releaseAll();
+  engine?.setSpeed?.(1);
   engine?.setPaused(true);
   if (save) void saveCurrentRun();
   menu('pause');
@@ -1030,8 +1051,10 @@ function enterRun(scene = 'play') {
   game.dataset.opponent = mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo';
   applyMix();
   engine?.setMuted(false);
+  engine?.setSpeed?.(1);
   resume();
   updateFastForward();
+  updateLiveHigh();
 }
 
 function playerToppedOut() {
@@ -1051,10 +1074,10 @@ function playerToppedOut() {
 function updateFastForward() {
   const button = byId('fast-forward');
   if (!button) return;
-  const show = view === 'game' && activeScene === 'play' && mode === MODE_FULL
-    && settings.opponent === 'vs' && playerToppedOut();
+  const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs'
+    && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut()));
   button.hidden = !show;
-  button.textContent = t.fastForward ?? 'SPEED UP';
+  button.textContent = t.fastForward ?? 'SKIP';
 }
 byId('fast-forward')?.addEventListener('click', () => { void fastForwardComputer(); });
 
@@ -1489,6 +1512,7 @@ if (document.fonts?.ready) document.fonts.ready.then(fitRecordNames).catch(() =>
 function renderRecords() {
   const tbody = byId('record-rows');
   tbody.replaceChildren();
+  const modeNames = { solo: t.modeSolo, vs: t.modeVs, with: t.modeWith };
   records.forEach((entry, index) => {
     const row = tbody.insertRow();
     row.insertCell().textContent = index + 1;
@@ -1497,10 +1521,22 @@ function renderRecords() {
     const name = document.createElement('bdi');
     name.textContent = recordName(entry).toUpperCase();
     slot.append(name);
+    const mode = document.createElement('small');
+    mode.className = 'record-mode';
+    mode.textContent = modeNames[entry.mode ?? 'solo'] ?? modeNames.solo;
+    slot.append(mode);
     row.insertCell().append(slot);
     row.insertCell().textContent = entry.score;
     row.insertCell().textContent = entry.lines;
   });
+  const highEl = byId('records-high');
+  if (highEl) {
+    const stored = rom ? loadModeHighs(rom.sha) : { solo: 0, vs: 0, with: 0 };
+    const common = records.reduce((best, entry) => Math.max(best, entry.score),
+      Math.max(stored.solo, stored.vs, stored.with));
+    highEl.hidden = records.length === 0 && common === 0;
+    highEl.textContent = highEl.hidden ? '' : `${t.highScore}: ${common}`;
+  }
   recordsTable.hidden = records.length === 0;
   byId('records-empty').hidden = records.length > 0;
   byId('records-replay').hidden = !recordsAfterGame;
@@ -1516,6 +1552,7 @@ function openRecordEditor(nes) {
   if (row === null) return false;
   pendingRecord = readRankedResult(nes, row, rom?.profile?.language);
   if (!pendingRecord) return false;
+  pendingRecord.mode = runMode();
   releaseAll();
   engine.setPaused(true);
   recordInput.value = '';
@@ -1560,7 +1597,9 @@ byId('record-confirm-no').onclick = () => {
 byId('record-confirm-yes').onclick = () => {
   if (view !== 'record-confirm' || !pendingRecord?.name || !rom) return;
   records = addRecord(rom.sha, pendingRecord, records);
+  bumpModeHigh(rom.sha, pendingRecord.mode ?? 'solo', pendingRecord.score);
   pendingRecord = null;
+  updateLiveHigh();
   recordsAfterGame = true;
   menu('records');
 };
@@ -1985,6 +2024,19 @@ async function boot() {
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && view === 'game') renderer.resize();
+});
+
+// При повороте iOS иногда ещё держит принудительную высоту viewport из
+// портрета — снимаем её сразу и несколько раз пересчитываем размер канвы.
+window.addEventListener('orientationchange', () => {
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta?.dataset.baseContent) {
+    meta.content = meta.dataset.baseContent;
+    meta.dataset.fullHeight = '0';
+  }
+  const resize = () => { try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ } };
+  setTimeout(resize, 250);
+  setTimeout(resize, 700);
 });
 
 // Начальный экран нужен сразу, даже пока IndexedDB открывается.

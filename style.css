@@ -130,6 +130,32 @@ html::before {
   bottom: calc(var(--device-safe-bottom, 0px) + 10px);
   margin: 0; display: flex; justify-content: center;
 }
+@media (orientation: landscape) {
+  /* В горизонтали кнопка стоит под окном, а окно компактное, чтобы влезло. */
+  #settings-footer { position: static; margin-top: 6px; }
+  #overlay[data-menu="settings"] #panel {
+    width: min(100%, 520px); padding: 4px 10px; gap: 3px;
+    border-width: 12px; border-image-width: 12px;
+  }
+  #overlay[data-menu="settings"] h1 { font-size: 14px; margin: 0; }
+  #overlay[data-menu="settings"] .action { min-height: 28px; font-size: 11px; }
+  #overlay[data-menu="settings"] .choice-row { min-height: 26px; }
+  #overlay[data-menu="settings"] .choice-value { font-size: 13px; }
+  #overlay[data-menu="settings"] .choice-label { font-size: 8px; }
+  #overlay[data-menu="settings"] .section-title { font-size: 8px; margin: 0; }
+  #overlay[data-menu="settings"] .language-choice button { min-height: 22px; min-width: 40px; font-size: 10px; }
+  #overlay[data-menu="settings"] .choices { gap: 2px; }
+}
+#live-high {
+  position: absolute; z-index: 3; pointer-events: none;
+  left: var(--high-left, 0px); top: var(--high-top, 0px); width: var(--high-width, 100%);
+  font: 700 clamp(11px, 3vw, 13px)/1.15 var(--game-font);
+  letter-spacing: .04em; text-transform: uppercase; color: var(--ice);
+  text-align: center; white-space: pre-line;
+}
+#live-high b { display: block; font-size: 1.45em; color: #fff; }
+.records-high { margin: 0 0 2px; color: var(--gold); font: 700 clamp(11px, 3vw, 13px)/1.2 var(--game-font); text-transform: uppercase; }
+.record-mode { display: block; margin-top: 1px; color: var(--stone); font-size: 8px; line-height: 1; text-transform: uppercase; }
 #overlay.in-game { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 #settings-footer {
   margin-top: 10px; width: min(100%, 386px); text-align: center;

@@ -578,16 +578,11 @@ export class Compositor {
       wellGeom = { left: wellX, top: contentTop, width: wellW };
       infoW = Math.max(60, w - (wellX + wellW + pad));
     } else if (!this.opponent) {
-      // HIGH SCORE — над колодцем, но ниже паузы.
-      const highScale = Math.max(.8, Math.min(1.3, w / 330));
-      const highH = 23.2 * highScale + 4;
-      const wellTop = contentTop + highH;
-      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - wellTop - pad) / WELL_H);
+      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - contentTop - pad) / WELL_H);
       const wellW = WELL_W * k;
       const wellX = (fieldW - wellW) / 2;
-      this.metric('high', wellX + wellW / 2, contentTop, wellW, highScale);
-      this.well(wellX, wellTop, k);
-      wellGeom = { left: wellX, top: wellTop, width: wellW };
+      this.well(wellX, contentTop, k);
+      wellGeom = { left: wellX, top: contentTop, width: wellW };
     } else {
       const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - contentTop - pad) / WELL_H);
       const wellW = WELL_W * k;
@@ -613,6 +608,9 @@ export class Compositor {
     if (this.game && wellGeom) {
       this.game.style.setProperty('--well-left', wellGeom.left + 'px');
       this.game.style.setProperty('--well-width', wellGeom.width + 'px');
+      this.game.style.setProperty('--high-left', wellGeom.left + 'px');
+      this.game.style.setProperty('--high-width', wellGeom.width + 'px');
+      this.game.style.setProperty('--high-top', Math.max(2, wellGeom.top - 32) + 'px');
       if (!this.shared) {
         // Кнопка «вниз» — от правого края колодца до края экрана, с зазором 8 px.
         const gap = Math.max(64, w - (wellGeom.left + wellGeom.width));
@@ -644,7 +642,7 @@ export class Compositor {
     }
     metric('score');
     metric('lines');
-    if (!this.opponent) metric('level');
+    if (!this.shared) metric('level');
     // Статистика выпавших фигур — под очками (в обычном режиме; для
     // мультирежимов пока не рисуем, чтобы не показывать чужие панели).
     if (!this.opponent && !this.shared) {
