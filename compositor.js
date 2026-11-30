@@ -88,6 +88,9 @@ export class Compositor {
   resize() {
     const w = Math.max(1, round(this.canvas.clientWidth));
     const h = Math.max(1, round(this.canvas.clientHeight));
+    // Игра может быть скрыта (рекорды/меню): не уменьшаем канву в 1×1,
+    // иначе после возврата картинка растягивается.
+    if (w < 2 || h < 2) return;
     if (this.canvas.width !== w) this.canvas.width = w;
     if (this.canvas.height !== h) this.canvas.height = h;
     this.ctx.imageSmoothingEnabled = false;
@@ -284,7 +287,9 @@ export class Compositor {
   }
 
   metric(key, cx, y, width, scale, previewHeight = Infinity, previewOverride = null, cpu = false) {
-    const label = this.labels[key];
+    let label = this.labels[key];
+    // У подписи NEXT в оригинальном кадре слева есть белая кромка — срезаем.
+    if (key === 'next' && label[2] > 8) label = [label[0] + 1, label[1], label[2] - 1, label[3]];
     const small = Math.min(scale, width / label[2]);
     this.fit(label, cx, y, small);
     if (cpu) this.drawCpuLabel(cx, y, small, label[2] * small);

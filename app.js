@@ -1075,10 +1075,9 @@ function playerToppedOut() {
 function updateFastForward() {
   const button = byId('fast-forward');
   if (!button) return;
-  // В VS кнопка «Пропустить» доступна сразу: не надо ждать, пока доиграет
-  // компьютер. Нажатие быстро прогоняет партию до таблицы рекордов.
+  // Показываем только после проигрыша игрока (или на гейм-овере).
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs'
-    && (activeScene === 'play' || activeScene === 'gameover');
+    && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut()));
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
 }
@@ -1107,6 +1106,7 @@ async function skipVsToRecords() {
     engine.setMuted(false);
     if (button) button.disabled = false;
     updateFastForward();
+    if (view === 'game') menu('records');
   }
 }
 
@@ -2064,7 +2064,10 @@ window.addEventListener('orientationchange', () => {
     meta.content = meta.dataset.baseContent;
     meta.dataset.fullHeight = '0';
   }
-  const resize = () => { try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ } };
+  const resize = () => {
+    if (view !== 'game' || game.hidden) return;
+    try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ }
+  };
   resize();
   for (const delay of [80, 180, 300, 500, 800, 1200, 1800]) setTimeout(resize, delay);
   clearInterval(orientationWatch);

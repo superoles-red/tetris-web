@@ -411,10 +411,10 @@ h1 + .hint { margin-top: -2px; }
 #overlay[data-menu="home"] #panel { border-color: transparent; border-image: none; background: transparent; }
 
 #fast-forward {
-  position: absolute; left: auto; right: calc(var(--device-safe-right, 0px) + 8px);
-  top: calc(var(--ui-safe-top, 0px) + 56px); z-index: 4;
-  width: auto; max-width: 46%; padding: 6px 9px;
-  font-size: 11px; line-height: 1; white-space: nowrap;
+  position: absolute; z-index: 4;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(78%, 300px); min-height: 52px; padding: 10px 14px;
+  font-size: clamp(13px, 3.6vw, 16px); line-height: 1.2; white-space: normal;
 }
 
 /* выбор ROM из ZIP */
