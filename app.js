@@ -105,6 +105,7 @@ let observedEnd = false;
 let records = [];
 let savedInfo = null;
 let confirmIntent = null;
+let confirmReturn = 'home';
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -1271,18 +1272,11 @@ function forgetRunData(sha) {
 }
 
 function beginChangeRom() {
-  const oldSha = rom?.sha;
-  forgetRunData(oldSha);
-  records = [];
-  savedInfo = null;
-  coverDataUrl = null;
-  menuCheckpointSaved = false;
-  storageWarning = null;
-  romError = null;
-  engine?.setPaused(true);
-  menu('cover');
-  renderCard();
-  // Открываем выбор файла синхронно из жеста пользователя.
+  // Ничего не удаляем, пока игрок реально не выберет и не загрузит новый ROM:
+  // отмена выбора должна просто вернуть в предыдущее окно, а сохранение —
+  // остаться на месте.
+  const back = ['settings', 'home', 'cover'].includes(confirmReturn) ? confirmReturn : 'settings';
+  menu(back);
   openFilePicker();
 }
 
@@ -1476,7 +1470,7 @@ function renderRecords() {
     const slot = document.createElement('span');
     slot.className = 'record-name-slot';
     const name = document.createElement('bdi');
-    name.textContent = recordName(entry);
+    name.textContent = recordName(entry).toUpperCase();
     slot.append(name);
     row.insertCell().append(slot);
     row.insertCell().textContent = entry.score;
@@ -1527,10 +1521,10 @@ recordInput.addEventListener('compositionend', updateRecordInput);
 byId('record-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (view !== 'record-edit' || !pendingRecord) return;
-  const name = limitRecordName(recordInput.value);
+  const name = limitRecordName(recordInput.value).toUpperCase();
   if (!name.trim()) return;
   pendingRecord.name = name;
-  byId('record-confirm-name').firstElementChild.textContent = name;
+  byId('record-confirm-name').firstElementChild.textContent = name.toUpperCase();
   menu('record-confirm');
 });
 
@@ -1587,6 +1581,7 @@ function renderSavedMenu() {
 function confirmRun(intent) {
   const fromPause = view === 'pause';
   confirmIntent = intent;
+  confirmReturn = view;
   // Из паузы подтверждение должно быть беззвучным: музыка меню не включается.
   suppressMenuMusic = fromPause;
   renderSavedMenu();
@@ -1704,10 +1699,11 @@ byId('pause-legal').onclick = openLegal;
 byId('legal-back').onclick = () => menu(legalReturn);
 
 byId('confirm-no').onclick = () => {
-  const fromPause = confirmIntent === 'restart' || confirmIntent === 'menu';
   suppressMenuMusic = false;
-  if (fromPause) menu('pause');
-  else menu('home');
+  const back = confirmIntent === 'change-rom'
+    ? (['settings', 'home', 'cover'].includes(confirmReturn) ? confirmReturn : 'settings')
+    : (confirmIntent === 'restart' || confirmIntent === 'menu' ? 'pause' : 'home');
+  menu(back);
 };
 byId('confirm-yes').onclick = () => {
   suppressMenuMusic = false;

@@ -262,8 +262,8 @@ export function glyphsFromRom(chr, language = 'en') {
       glyphs.set(ch, glyphFromChr(bank, ch.charCodeAt(0)));
     }
   }
-  // Цифры — наш пиксельный шрифт: одинаковые во всех языках и на любом ROM,
-  // чтобы русские и английские рекорды выглядели одинаково.
+  // Цифры — наш пиксельный набор, нарисованный по формам оригинального ROM:
+  // одинаковые во всех языках, чтобы русские и английские рекорды совпадали.
   for (const [ch, rows] of BUILTIN_GLYPHS) {
     if (/[0-9]/.test(ch)) glyphs.set(ch, rowsFromStrings(rows));
   }
