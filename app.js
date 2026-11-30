@@ -106,6 +106,8 @@ let records = [];
 let savedInfo = null;
 let confirmIntent = null;
 let confirmReturn = 'home';
+// Какой полный режим запускали последним (для чистого старта при смене режима).
+let lastFullOpponent = null;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -1077,8 +1079,9 @@ async function fastForwardComputer() {
   }
 }
 
-async function beginFull() {
-  if (!engine || engineState !== 'ready' || !loaded || view === 'starting') return;
+async function beginFull(retry = false) {
+  if (!engine || engineState !== 'ready' || !loaded) return;
+  if (!retry && view === 'starting') return;
   stopTitleAnimation();
   showNotice(t.starting);
   releaseAll();
@@ -1086,6 +1089,16 @@ async function beginFull() {
   engine.wakeAudio();
   engine.setMuted(true);
   try {
+    const opponentKey = settings.opponent;
+    // После партии в другом режиме состояние меню/чекпоинт может не подойти:
+    // делаем чистый старт, иначе «starting» иногда заканчивается главным экраном.
+    if (lastFullOpponent !== null && opponentKey !== lastFullOpponent) {
+      menuBase = null;
+      engine.reset();
+      engine.setPaused(true);
+      await runToMenu();
+      menuBase = engine.captureStart();
+    }
     const startScene = readScene(engine.nes);
     if (isMenuScene(startScene) || startScene === 'scores') {
       if (menuBase && !isMenuScene(startScene)) engine.restoreStart(menuBase);
@@ -1131,6 +1144,7 @@ async function beginFull() {
           if (menuBase && !menuCheckpointSaved && store) {
             menuCheckpointSaved = await saveMenuCheckpoint(store, rom.sha, menuBase);
           }
+          lastFullOpponent = opponentKey;
           enterRun('play');
           return;
         }
@@ -1141,6 +1155,17 @@ async function beginFull() {
   } catch (error) {
     console.error(error);
     engine?.setMuted(false);
+    if (!retry) {
+      // Один раз пробуем с чистого листа вместо выброса на главный экран.
+      menuBase = null;
+      try {
+        engine?.reset();
+        engine?.setPaused(true);
+        await runToMenu();
+      } catch { /* ниже повторим и, если не выйдет, покажем ошибку */ }
+      view = 'home';
+      return beginFull(true);
+    }
     engineFailed(error);
     menu('home');
     // Не оставляем игрока с «мёртвой» кнопкой «Новая игра».
