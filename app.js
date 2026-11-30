@@ -39,7 +39,8 @@ function modeHighScore() {
 function updateLiveHigh() {
   const el = byId('live-high');
   if (!el) return;
-  const visible = mode === MODE_FULL && view === 'game' && Boolean(rom) &&
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  const visible = mode === MODE_FULL && view === 'game' && portrait && Boolean(rom) &&
     ['solo', 'vs', 'with'].includes(runMode());
   el.hidden = !visible;
   if (visible) el.textContent = `${t.highScore}\n${modeHighScore()}`;
@@ -1074,12 +1075,40 @@ function playerToppedOut() {
 function updateFastForward() {
   const button = byId('fast-forward');
   if (!button) return;
+  // В VS кнопка «Пропустить» доступна сразу: не надо ждать, пока доиграет
+  // компьютер. Нажатие быстро прогоняет партию до таблицы рекордов.
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs'
-    && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut()));
+    && (activeScene === 'play' || activeScene === 'gameover');
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
 }
-byId('fast-forward')?.addEventListener('click', () => { void fastForwardComputer(); });
+byId('fast-forward')?.addEventListener('click', () => { void skipVsToRecords(); });
+
+async function skipVsToRecords() {
+  // «Пропустить» в VS: ускоряем партию так, чтобы компьютер доиграл почти
+  // мгновенно, и сразу уходим к записи рекорда.
+  if (!engine || mode !== MODE_FULL || settings.opponent !== 'vs') return;
+  const button = byId('fast-forward');
+  if (button) button.disabled = true;
+  engine.setMuted(true);
+  engine.setSpeed(60);
+  const deadline = performance.now() + 45000;
+  try {
+    while (performance.now() < deadline) {
+      await new Promise(requestAnimationFrame);
+      const next = byId('game-over-next');
+      if (next && !next.hidden) next.click();
+      if (view !== 'game') break;
+      if (['record-edit', 'record-confirm', 'records'].includes(overlay.dataset.menu)) break;
+      if (!byId('fast-forward').hidden === false && view === 'game') { /* продолжаем */ }
+    }
+  } finally {
+    engine.setSpeed(1);
+    engine.setMuted(false);
+    if (button) button.disabled = false;
+    updateFastForward();
+  }
+}
 
 async function fastForwardComputer() {
   if (!engine || mode !== MODE_FULL || settings.opponent !== 'vs') return;
@@ -2022,6 +2051,7 @@ async function boot() {
   if (rom) void loadEngine();
 }
 
+let orientationWatch = 0;
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && view === 'game') renderer.resize();
 });
@@ -2035,8 +2065,32 @@ window.addEventListener('orientationchange', () => {
     meta.dataset.fullHeight = '0';
   }
   const resize = () => { try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ } };
-  setTimeout(resize, 250);
-  setTimeout(resize, 700);
+  resize();
+  for (const delay of [80, 180, 300, 500, 800, 1200, 1800]) setTimeout(resize, delay);
+  clearInterval(orientationWatch);
+  orientationWatch = setInterval(resize, 120);
+  setTimeout(() => clearInterval(orientationWatch), 2000);
+});
+
+// Страховка: любое изменение размеров окна в игре пересчитывает канву.
+let resizeWatchTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeWatchTimer);
+  resizeWatchTimer = setTimeout(() => {
+    if (view !== 'game') return;
+    try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ }
+  }, 60);
+});
+// iOS PWA иногда не шлёт orientationchange: слушаем visualViewport/orientation.
+const scheduleRendererResize = () => {
+  if (view !== 'game') return;
+  try { renderer.resize(); syncPadMetrics(); } catch { /* ещё не готово */ }
+};
+window.visualViewport?.addEventListener('resize', () => setTimeout(scheduleRendererResize, 80));
+window.screen?.orientation?.addEventListener?.('change', () => {
+  setTimeout(scheduleRendererResize, 80);
+  setTimeout(scheduleRendererResize, 350);
+  setTimeout(scheduleRendererResize, 900);
 });
 
 // Начальный экран нужен сразу, даже пока IndexedDB открывается.
