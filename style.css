@@ -60,6 +60,11 @@ img, canvas, .panel { image-rendering: pixelated; }
 
 /* Машина на весь экран: фон не обрезается safe-зонами. */
 #machine { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; }
+/* iOS standalone: 100dvh не включает нижнюю safe-area — растягиваем машину и
+   канву до физического низа, чтобы картинка/фон шли от края до края. */
+:root[data-iphone-standalone] #machine {
+  height: calc(100dvh + var(--device-safe-bottom, 0px));
+}
 #machine::before {
   content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background: transparent;
