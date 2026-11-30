@@ -1969,10 +1969,11 @@ try {
 }
 
 // --- диагностика экрана: ?diag=1 или 5 быстрых тапов по шестерёнке ----------
+const DIAG_ID = 'viewport-diag';
 function showViewportDiagnostics() {
-  if (document.getElementById('viewport-diag')) return;
+  if (document.getElementById(DIAG_ID)) return;
   const box = document.createElement('pre');
-  box.id = 'viewport-diag';
+  box.id = DIAG_ID;
   box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;margin:0;max-width:calc(100% - 12px);'
     + 'padding:6px 8px;background:rgba(0,0,0,.85);color:#7fff9f;font:10px/1.35 monospace;'
     + 'white-space:pre-wrap;border:1px solid #7fff9f;pointer-events:none';
