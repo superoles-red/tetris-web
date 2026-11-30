@@ -15,8 +15,10 @@ still not reliable and needs a follow-up (see "Pending").
    - button appears right after the player loses: scene `gameover`/`dance` (game-over
      music finished / winner dancers) or detected top-out;
    - speed ×50 while the player has lost (skips the winner's dancers quickly);
-   - pressing the button **immediately** closes the run and opens the records screen —
-     no muting/CPU demo/dancers (E2E: forced press → `records` menu in <1 s).
+   - pressing the button **immediately** closes the run and opens **the record-name
+     editor** with the current score read from the HUD nametable (not the records list):
+     E2E forced press → `record-edit`, entered name «ВС» → confirm → records row
+     «ВС / ПРОТИВ КОМПЬЮТЕРА / 0 / 0»; no dancers, no CPU demo.
 4. Zoom-in of the whole picture after a loss. Two causes fixed: (a) `Compositor.resize()`
    ignores a hidden/zero-size canvas and every frame re-syncs the buffer with CSS;
    (b) the real culprit — on the game-over screen the bottom buttons are hidden, so the
