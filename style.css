@@ -381,3 +381,24 @@ h1 + .hint { margin-top: -2px; }
 #zip-picker { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .88); }
 .zip-picker-box { display: grid; gap: 8px; width: min(100%, 360px); max-height: 80vh; overflow: auto; }
 .zip-picker-title { margin: 0 0 6px; color: var(--sky); font: 700 12px/1.2 var(--game-font, ui-monospace); letter-spacing: .08em; text-transform: uppercase; }
+
+/* Заглавный экран в портрете — во всю ширину: рамка касается краёв телефона. */
+@media (orientation: portrait) {
+  #overlay[data-menu="home"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  #overlay[data-menu="home"] #panel {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    border-width: 0;
+  }
+  #overlay[data-menu="home"] #art-canvas,
+  #overlay[data-menu="home"] #art-image {
+    width: 100%;
+  }
+  /* Рамка — от края до края, а кнопкам оставляем небольшие поля. */
+  #overlay[data-menu="home"] .menu { width: calc(100% - 16px); }
+  #overlay[data-menu="home"] #home-legal { margin-left: 8px; margin-right: 8px; }
+}
