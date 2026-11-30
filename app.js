@@ -1968,9 +1968,9 @@ try {
   try { showNotice(translations[settings.language].errEngine); } catch { /* страница пустая */ }
 }
 
-// --- диагностика экрана (?diag=1) — только по явному запросу -----------------
-function mountViewportDiagnostics() {
-  if (!new URLSearchParams(location.search).has('diag')) return;
+// --- диагностика экрана: ?diag=1 или 5 быстрых тапов по шестерёнке ----------
+function showViewportDiagnostics() {
+  if (byId('viewport-diag')) return;
   const box = document.createElement('pre');
   box.id = 'viewport-diag';
   box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;margin:0;max-width:calc(100% - 12px);'
@@ -1990,7 +1990,7 @@ function mountViewportDiagnostics() {
     const vv = window.visualViewport;
     const machine = byId('machine');
     const game = byId('game');
-    const lines = [
+    box.textContent = [
       `inner ${innerWidth}×${innerHeight}  dpr ${devicePixelRatio}`,
       `vv ${vv ? `${Math.round(vv.width)}×${Math.round(vv.height)} off ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(3)}` : '—'}`,
       `screen ${screen.width}×${screen.height}  standalone ${navigator.standalone === true}`,
@@ -1998,12 +1998,21 @@ function mountViewportDiagnostics() {
       `env safe T${cs.paddingTop} R${cs.paddingRight} B${cs.paddingBottom} L${cs.paddingLeft}`,
       `machine ${machine ? `${Math.round(machine.getBoundingClientRect().width)}×${Math.round(machine.getBoundingClientRect().height)}` : '—'}`,
       `game ${game ? `${Math.round(game.getBoundingClientRect().height)}` : '—'}`,
-    ];
-    box.textContent = lines.join('\n');
+    ].join('\n');
   };
   read();
   addEventListener('resize', read);
   window.visualViewport?.addEventListener('resize', read);
   setInterval(read, 1000);
+  const hide = () => { box.remove(); top.remove(); bottom.remove(); probe.remove(); };
+  box.addEventListener('click', hide);
 }
-mountViewportDiagnostics();
+if (new URLSearchParams(location.search).has('diag')) showViewportDiagnostics();
+let diagTaps = 0;
+let diagLast = 0;
+byId('home-settings').addEventListener('click', () => {
+  const now = Date.now();
+  diagTaps = now - diagLast < 700 ? diagTaps + 1 : 1;
+  diagLast = now;
+  if (diagTaps >= 5) { diagTaps = 0; showViewportDiagnostics(); }
+});
