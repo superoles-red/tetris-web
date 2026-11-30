@@ -1061,6 +1061,26 @@ function enterRun(scene = 'play') {
   updateLiveHigh();
 }
 
+function readHudNumber(first, last, row) {
+  const vram = engine?.nes?.ppu?.vramMem;
+  if (!vram) return 0;
+  let digits = '';
+  for (let col = first; col <= last; col++) {
+    const tile = vram[0x2000 + 32 * row + col];
+    if (tile >= 0x30 && tile <= 0x39) digits += String(tile - 0x30);
+  }
+  return Number(digits) || 0;
+}
+
+function currentRunResult() {
+  return {
+    language: rom?.profile?.language === 'ru' ? 'ru' : 'en',
+    score: readHudNumber(7, 12, 2),
+    lines: readHudNumber(9, 12, 4),
+    mode: runMode()
+  };
+}
+
 function playerToppedOut() {
   // Эвристика для VS: верхняя часть колодца игрока заполнена почти до края —
   // игрок фактически выбыл, компьютер доигрывает партию.
@@ -1089,15 +1109,20 @@ function updateFastForward() {
 byId('fast-forward')?.addEventListener('click', () => { void skipVsToRecords(); });
 
 async function skipVsToRecords() {
-  // «Пропустить» — сразу уходим с доигрывания к экрану рекордов (без танцев
-  // и демо компьютера). Партия при этом закрывается.
+  // «Пропустить» в VS: закрываем партию и сразу открываем запись рекорда
+  // с текущим счётом игрока (без танцев и демо компьютера).
   if (!engine || mode !== MODE_FULL || settings.opponent !== 'vs') return;
+  const result = currentRunResult();
   engine.setSpeed(1);
   engine.setMuted(false);
   releaseAll();
   engine.setPaused(true);
   try { await finishCurrentRun(); } catch { /* слот мог исчезнуть */ }
-  menu('records');
+  pendingRecord = { ...result, name: '' };
+  menu('record-edit');
+  requestAnimationFrame(() => {
+    try { recordInput.focus(); } catch { /* фокус не критичен */ }
+  });
 }
 
 async function fastForwardComputer() {
