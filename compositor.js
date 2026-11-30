@@ -95,11 +95,19 @@ export class Compositor {
     if (!this.landscape) {
       const style = getComputedStyle(this.game);
       const padStyle = getComputedStyle(document.querySelector('.pad') ?? this.game);
-      this.safeTop = parseFloat(style.getPropertyValue('--ui-safe-top')) || 0;
-      this.safeLeft = parseFloat(style.getPropertyValue('--device-safe-left')) || 0;
-      this.safeRight = parseFloat(style.getPropertyValue('--device-safe-right')) || 0;
-      this.safeBottom = parseFloat(style.getPropertyValue('--device-safe-bottom')) || 0;
-      this.infoWidth = parseFloat(style.getPropertyValue('--portrait-info-width')) || 120;
+      // env() в кастомных свойствах не парсится в JS — берём фактические
+      // позиции элементов (пауза/нижний ряд), они уже учитывают safe-area.
+      const gameRect = this.game.getBoundingClientRect();
+      const pauseRect = document.getElementById('pause-key')?.getBoundingClientRect();
+      const rowRect = document.querySelector('.pad .moves')?.getBoundingClientRect();
+      this.safeTop = pauseRect ? Math.max(0, Math.round(pauseRect.top - gameRect.top - 8)) : 0;
+      this.controlsHeight = rowRect
+        ? Math.max(40, Math.round(gameRect.bottom - rowRect.top + 12))
+        : parseFloat(style.getPropertyValue('--portrait-controls-height')) || 54;
+      this.safeLeft = 0;
+      this.safeRight = 0;
+      this.safeBottom = 0;
+      this.infoWidth = Math.max(92, Math.min(112, Math.round(this.game.clientWidth * .25)));
       // размер паузы задан на .pad — читаем оттуда, иначе не учитываем его в раскладке
       this.pauseSize = parseFloat(padStyle.getPropertyValue('--pause-size'))
         || parseFloat(style.getPropertyValue('--pause-size')) || 46;
@@ -537,9 +545,18 @@ export class Compositor {
 
   portrait(w, h) {
     const pad = Math.max(4, Math.round(w * .012));
-    let infoW = this.infoWidth || 120;
+    // Инфо-колонка: чуть уже, чтобы колодец стал немного шире.
+    let infoW = Math.max(92, Math.min(112, Math.round(w * .25)));
     let fieldW = w - infoW;
-    const fieldBottom = h - this.controlsHeight;
+    // Свежие метрики паузы/нижнего ряда (resize бывает до показа игры).
+    const gameRect = this.game.getBoundingClientRect();
+    const pauseRect = document.getElementById('pause-key')?.getBoundingClientRect();
+    const rowRect = document.querySelector('.pad .moves')?.getBoundingClientRect();
+    const safeTop = pauseRect ? Math.max(0, Math.round(pauseRect.top - gameRect.top - 8)) : (this.safeTop || 0);
+    const controlsHeight = rowRect
+      ? Math.max(40, Math.round(gameRect.bottom - rowRect.top + 12))
+      : (this.controlsHeight || 54);
+    const fieldBottom = h - controlsHeight;
     // Верхняя линия: под кнопкой паузы. Колодец и информация начинаются
     // с одной линии, пауза — выше.
     // Нижняя граница кнопки паузы — это линия, с которой начинаются колодец
@@ -547,7 +564,7 @@ export class Compositor {
     const pauseEl = document.getElementById('pause-key');
     const measured = pauseEl ? Math.round(pauseEl.getBoundingClientRect().height) : 0;
     const pauseReserve = measured > 0 ? measured : (this.pauseSize || 46);
-    const pauseTop = (this.safeTop || 0) + pad;
+    const pauseTop = safeTop + pad;
     let wellGeom = null;
     // Пауза — в одной строке с HIGH SCORE, её низ = верх колодца и инфы.
     const topLine = pauseTop + pauseReserve;
@@ -596,9 +613,10 @@ export class Compositor {
       this.game.style.setProperty('--well-left', wellGeom.left + 'px');
       this.game.style.setProperty('--well-width', wellGeom.width + 'px');
       if (!this.shared) {
+        // Кнопка «вниз» — от правого края колодца до края экрана, с зазором 8 px.
         const gap = Math.max(64, w - (wellGeom.left + wellGeom.width));
-        this.game.style.setProperty('--down-width', Math.max(56, Math.round(gap - 2 * pad)) + 'px');
-        this.game.style.setProperty('--down-right', pad + 'px');
+        this.game.style.setProperty('--down-width', Math.max(56, Math.round(gap - 16)) + 'px');
+        this.game.style.setProperty('--down-right', '8px');
       }
     }
 
