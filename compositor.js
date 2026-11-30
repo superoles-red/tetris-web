@@ -95,6 +95,10 @@ export class Compositor {
     if (!this.landscape) {
       const style = getComputedStyle(this.game);
       const padStyle = getComputedStyle(document.querySelector('.pad') ?? this.game);
+      this.safeTop = parseFloat(style.getPropertyValue('--ui-safe-top')) || 0;
+      this.safeLeft = parseFloat(style.getPropertyValue('--device-safe-left')) || 0;
+      this.safeRight = parseFloat(style.getPropertyValue('--device-safe-right')) || 0;
+      this.safeBottom = parseFloat(style.getPropertyValue('--device-safe-bottom')) || 0;
       this.infoWidth = parseFloat(style.getPropertyValue('--portrait-info-width')) || 120;
       // размер паузы задан на .pad — читаем оттуда, иначе не учитываем его в раскладке
       this.pauseSize = parseFloat(padStyle.getPropertyValue('--pause-size'))
@@ -540,8 +544,8 @@ export class Compositor {
     // с одной линии, пауза — выше.
     // В портрете кнопка паузы — широкий низкий прямоугольник; резервируем
     // её фактическую высоту, чтобы информация не заезжала под неё.
-    const pauseReserve = (this.pauseSize || 46) * .65;
-    const topLine = pad + pauseReserve + pad + 8;
+    const pauseReserve = (this.pauseSize || 46) * 1.3333 + 8;
+    const topLine = (this.safeTop || 0) + pad + pauseReserve + pad + 8;
     if (this.shared) {
       // В оригинале общий колодец той же высоты, что одиночный (шире на 2 клетки).
       // Размещаем NEXT/NEXT CPU и счёт НАД колодцем, чтобы сохранить масштаб (k)
@@ -669,13 +673,14 @@ export class Compositor {
     const side = Math.max(20, Math.min(180, left - gap - pad));
     const rightX = left + fieldW + gap;
     const clearRight = w - (this.scene === 'dance' ? pad : PAUSE_CORNER) - rightX;
-    const rightW = clearRight >= 66 ? Math.min(side, clearRight) : side;
+    const safeRightEdge = w - (this.safeRight || 0) - pad;
+    const rightW = clearRight >= 66 ? Math.min(side, clearRight, safeRightEdge - rightX) : side;
     const y = Math.min(38, Math.max(9, h * .05));
     const rightY = clearRight < 66 ? Math.max(PAUSE_CORNER + 2, y) : y;
     const bottom = Math.min(h - 96, h * .72);
     const nearDrop = rightX + rightW > w * .87 - 18;
     const rightBottom = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
-    const leftX = left - gap - side;
+    const leftX = Math.max(left - gap - side, (this.safeLeft || 0) + pad);
     const leftHeight = Math.max(48, bottom - y);
     const rightHeight = Math.max(48, rightBottom - rightY);
     if (this.opponent) {
