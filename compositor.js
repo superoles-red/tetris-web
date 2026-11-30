@@ -548,6 +548,7 @@ export class Compositor {
     const measured = pauseEl ? Math.round(pauseEl.getBoundingClientRect().height) : 0;
     const pauseReserve = measured > 0 ? measured : (this.pauseSize || 46);
     const pauseTop = (this.safeTop || 0) + pad;
+    let wellGeom = null;
     // Пауза — в одной строке с HIGH SCORE, её низ = верх колодца и инфы.
     const topLine = pauseTop + pauseReserve;
     // Игровой экран (колодец/инфо/хайскор) опускаем чуть ниже паузы.
@@ -572,6 +573,7 @@ export class Compositor {
         const k = Math.min(soloK, (w - 2 * pad - 70) / 112);
         const wellW = 112 * k;
         this.sharedWell(pad, contentTop, k);
+        wellGeom = { left: pad, top: contentTop, width: 112 * k };
         infoW = Math.max(60, w - (pad + wellW + pad));
       } else {
         const wellY = contentTop + hudH + pad;
@@ -600,10 +602,16 @@ export class Compositor {
         this.metric('lines', pad + half * 1.5, scoreY, half * .9, scoreScale);
         // Слева: справа снизу живёт кнопка «вниз», колодец не должен её задевать.
         this.sharedWell(pad, wellY, k);
+        if (this.game) {
+          const wellW = 112 * k;
+          const wellX = (w - wellW) / 2;
+          this.game.style.setProperty('--well-left', wellX + 'px');
+          this.game.style.setProperty('--well-width', wellW + 'px');
+        }
         return;
       }
     } else if (!this.opponent) {
-      // HIGH SCORE — над колодцем, но ниже паузы (весь игровой экран опущен).
+      // HIGH SCORE — над колодцем, но ниже паузы.
       const highScale = Math.max(.8, Math.min(1.3, w / 330));
       const highH = 23.2 * highScale + 4;
       const wellTop = contentTop + highH;
@@ -612,16 +620,31 @@ export class Compositor {
       const wellX = (fieldW - wellW) / 2;
       this.metric('high', wellX + wellW / 2, contentTop, wellW, highScale);
       this.well(wellX, wellTop, k);
+      wellGeom = { left: wellX, top: wellTop, width: wellW };
     } else {
       const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - contentTop - pad) / WELL_H);
-      this.well((fieldW - WELL_W * k) / 2, contentTop, k);
+      const wellW = WELL_W * k;
+      const wellX = (fieldW - wellW) / 2;
+      this.well(wellX, contentTop, k);
+      wellGeom = { left: wellX, top: contentTop, width: wellW };
     }
 
     const colX = w - infoW + pad;
     const colW = infoW - 2 * pad;
     const centerX = colX + colW / 2;
-    let y = contentTop;
     const fitScale = (heightLeft) => Math.min(1.35, colW / 46, Math.max(.8, heightLeft / 120));
+    let scale = fitScale(fieldBottom - (wellGeom?.top ?? contentTop) - 4 * (18 + 8));
+    // NEXT должен начинаться в одну линию с верхом колодца.
+    let y = wellGeom ? wellGeom.top - 12 * scale : contentTop;
+    if (this.game && wellGeom) {
+      this.game.style.setProperty('--well-left', wellGeom.left + 'px');
+      this.game.style.setProperty('--well-width', wellGeom.width + 'px');
+      if (!this.shared) {
+        const gap = Math.max(64, w - (wellGeom.left + wellGeom.width));
+        this.game.style.setProperty('--down-width', Math.max(56, Math.round(gap - 2 * pad)) + 'px');
+        this.game.style.setProperty('--down-right', pad + 'px');
+      }
+    }
 
     // Колодец врага — в правом верхнем углу колонки, тонкая рамка.
     if (this.opponent) {
@@ -630,7 +653,6 @@ export class Compositor {
       this.miniWell(colX + (colW - WELL_W * unit) / 2, y, unit, Math.max(3, Math.round(3 * unit)));
       y += mh + pad;
     }
-    let scale = fitScale(fieldBottom - y - 4 * (18 + 8));
     const gap = Math.max(6, Math.round(8 * scale));
     const next = () => {
       this.metric('next', centerX, y, colW, scale);
