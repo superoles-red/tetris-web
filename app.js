@@ -1970,7 +1970,7 @@ try {
 
 // --- диагностика экрана: ?diag=1 или 5 быстрых тапов по шестерёнке ----------
 function showViewportDiagnostics() {
-  if (byId('viewport-diag')) return;
+  if (document.getElementById('viewport-diag')) return;
   const box = document.createElement('pre');
   box.id = 'viewport-diag';
   box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;margin:0;max-width:calc(100% - 12px);'
