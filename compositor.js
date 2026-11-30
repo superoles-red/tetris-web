@@ -129,6 +129,13 @@ export class Compositor {
    */
   draw(buffer, scene, nes) {
     if (!buffer || !nes?.ppu) return;
+    // Страховка от рассинхрона размера канвы и CSS (после скрытия игры,
+    // поворотов и т.п.): перед кадром выравниваем буфер.
+    const cw = Math.round(this.canvas.clientWidth);
+    const ch = Math.round(this.canvas.clientHeight);
+    if (cw > 1 && ch > 1 && (this.canvas.width !== cw || this.canvas.height !== ch)) {
+      this.resize();
+    }
     this.nes = nes;
     const language = nes.cartridgeLanguage === 'ru' ? 'ru' : 'en';
     this.labels = language === 'ru' ? RU_LABELS : LABELS;
@@ -559,9 +566,13 @@ export class Compositor {
     const probeStyle = probe ? getComputedStyle(probe) : null;
     const rowRect = document.querySelector('.pad .moves')?.getBoundingClientRect();
     const safeTop = probeStyle ? Math.round(parseFloat(probeStyle.paddingTop) || 0) : (this.safeTop || 0);
-    const controlsHeight = rowRect
-      ? Math.max(40, Math.round(gameRect.bottom - rowRect.top + 4))
-      : (this.controlsHeight || 54);
+    // На экране проигрыша/рекордов нижний ряд скрыт (высота 0) — нельзя
+    // считать по нему резерв, иначе колодец уезжает и картинка «зумится».
+    const rowVisible = rowRect && rowRect.height > 1;
+    if (rowVisible) {
+      this.controlsHeight = Math.max(40, Math.round(gameRect.bottom - rowRect.top + 4));
+    }
+    const controlsHeight = this.controlsHeight || 120;
     const fieldBottom = h - controlsHeight;
     // Верхняя линия: под кнопкой паузы. Колодец и информация начинаются
     // с одной линии, пауза — выше.

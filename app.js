@@ -124,6 +124,7 @@ let confirmIntent = null;
 let confirmReturn = 'home';
 // Какой полный режим запускали последним (для чистого старта при смене режима).
 let lastFullOpponent = null;
+let runClockStart = 0;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -934,8 +935,8 @@ function onFrame(buffer, nes, present = true) {
   if ((rawFrames++ % 20) === 0) {
     updateFastForward();
     updateLiveHigh();
-    engine?.setSpeed(settings.opponent === 'vs'
-      && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut())) ? 10 : 1);
+    const vsSkipShown = settings.opponent === 'vs' && !byId('fast-forward').hidden;
+    engine?.setSpeed(vsSkipShown ? 10 : 1);
   }
   const canAdvance = scene === 'gameover' && gameOverReady(nes);
   if (gameOverNext.hidden === canAdvance) gameOverNext.hidden = !canAdvance;
@@ -1047,6 +1048,7 @@ function enterRun(scene = 'play') {
   resultBar.hidden = true;
   game.classList.remove('scores');
   activeScene = scene;
+  runClockStart = performance.now();
   game.dataset.scene = scene;
   renderer.setGameMode?.(mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo');
   game.dataset.opponent = mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo';
@@ -1059,25 +1061,29 @@ function enterRun(scene = 'play') {
 }
 
 function playerToppedOut() {
-  // Эвристика: верхние два ряда колодца игрока в VS почти заполнены —
-  // значит игрок проиграл и компьютер доигрывает партию.
+  // Эвристика для VS: верхняя часть колодца игрока заполнена почти до края —
+  // игрок фактически выбыл, компьютер доигрывает партию.
   const ppu = engine?.nes?.ppu;
   if (!ppu?.vramMem) return false;
   let filled = 0;
-  for (let row = 6; row <= 7; row++) {
+  for (let row = 2; row <= 9; row++) {
     for (let col = 2; col <= 11; col++) {
       if (ppu.vramMem[0x2000 + row * 32 + col] !== 0) filled++;
     }
   }
-  return filled >= 10;
+  return filled >= 24;
 }
 
 function updateFastForward() {
   const button = byId('fast-forward');
   if (!button) return;
-  // Показываем только после проигрыша игрока (или на гейм-овере).
+  // Показываем после проигрыша игрока; если эвристика не сработала — не позже
+  // чем через 25 секунд партии, чтобы не ждать доигрывания компьютера.
+  const timedOut = activeScene === 'play' && runClockStart > 0
+    && performance.now() - runClockStart > 25000;
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs'
-    && (activeScene === 'gameover' || (activeScene === 'play' && playerToppedOut()));
+    && (activeScene === 'gameover' || activeScene === 'scores'
+      || (activeScene === 'play' && (playerToppedOut() || timedOut)));
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
 }
