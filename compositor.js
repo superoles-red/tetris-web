@@ -550,15 +550,17 @@ export class Compositor {
     const pauseTop = (this.safeTop || 0) + pad;
     // Пауза — в одной строке с HIGH SCORE, её низ = верх колодца и инфы.
     const topLine = pauseTop + pauseReserve;
+    // Игровой экран (колодец/инфо/хайскор) опускаем чуть ниже паузы.
+    const contentTop = topLine + Math.round(Math.max(8, w * .028));
     if (this.game) {
       this.game.style.setProperty('--pause-top', pauseTop + 'px');
-      this.game.style.setProperty('--portrait-top-line', topLine + 'px');
+      this.game.style.setProperty('--portrait-top-line', contentTop + 'px');
     }
     if (this.shared) {
       // В оригинале общий колодец той же высоты, что одиночный (шире на 2 клетки).
       // Размещаем NEXT/NEXT CPU и счёт НАД колодцем, чтобы сохранить масштаб (k)
       // и высоту как в solo; на низких экранах — компактная правая колонка.
-      const available = fieldBottom - topLine - pad;
+      const available = fieldBottom - contentTop - pad;
       const soloK = Math.min((w - infoW - 2 * pad) / WELL_W, available / WELL_H);
       const desiredHeight = 192 * soloK;
       const hudHeight = (hs) => 12 + 8 * hs + 6 + 24 * hs * 1.4 + 10 + (8 * hs * .8 + 8 * hs * .8 * 1.4 + 6);
@@ -569,14 +571,14 @@ export class Compositor {
         // Низкий экран: компактная правая колонка, колодец чуть меньше solo.
         const k = Math.min(soloK, (w - 2 * pad - 70) / 112);
         const wellW = 112 * k;
-        this.sharedWell(pad, topLine, k);
+        this.sharedWell(pad, contentTop, k);
         infoW = Math.max(60, w - (pad + wellW + pad));
       } else {
-        const wellY = topLine + hudH + pad;
+        const wellY = contentTop + hudH + pad;
         // Оставляем справа место под кнопку «вниз».
         const k = Math.min(soloK, (fieldBottom - wellY - pad) / 192, (w - 2 * pad - 52) / 112);
         const half = (w - 2 * pad) / 2;
-        const nextY = topLine;
+        const nextY = contentTop;
         const labelH = 8 * hs;
         const previewScale = hs * 1.4;
         const previewH = 24 * previewScale;
@@ -601,23 +603,24 @@ export class Compositor {
         return;
       }
     } else if (!this.opponent) {
-      // HIGH SCORE — в одной полосе с кнопкой паузы (слева от неё), а колодец
-      // начинается ровно с нижней границы паузы.
-      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - topLine - pad) / WELL_H);
+      // HIGH SCORE — над колодцем, но ниже паузы (весь игровой экран опущен).
+      const highScale = Math.max(.8, Math.min(1.3, w / 330));
+      const highH = 23.2 * highScale + 4;
+      const wellTop = contentTop + highH;
+      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - wellTop - pad) / WELL_H);
       const wellW = WELL_W * k;
       const wellX = (fieldW - wellW) / 2;
-      const highScale = Math.max(.8, Math.min(1.3, w / 330, (pauseReserve - 2) / 23.2));
-      this.metric('high', wellX + wellW / 2, pauseTop, wellW, highScale);
-      this.well(wellX, topLine, k);
+      this.metric('high', wellX + wellW / 2, contentTop, wellW, highScale);
+      this.well(wellX, wellTop, k);
     } else {
-      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - topLine - pad) / WELL_H);
-      this.well((fieldW - WELL_W * k) / 2, topLine, k);
+      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - contentTop - pad) / WELL_H);
+      this.well((fieldW - WELL_W * k) / 2, contentTop, k);
     }
 
     const colX = w - infoW + pad;
     const colW = infoW - 2 * pad;
     const centerX = colX + colW / 2;
-    let y = topLine;
+    let y = contentTop;
     const fitScale = (heightLeft) => Math.min(1.35, colW / 46, Math.max(.8, heightLeft / 120));
 
     // Колодец врага — в правом верхнем углу колонки, тонкая рамка.
