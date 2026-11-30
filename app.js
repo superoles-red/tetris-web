@@ -1697,6 +1697,7 @@ byId('cover-legal').onclick = openLegal;
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
 byId('legal-back').onclick = () => menu(legalReturn);
+byId('legal-diag').onclick = showViewportDiagnostics;
 
 byId('confirm-no').onclick = () => {
   suppressMenuMusic = false;
@@ -2009,11 +2010,23 @@ function showViewportDiagnostics() {
   box.addEventListener('click', hide);
 }
 if (new URLSearchParams(location.search).has('diag')) showViewportDiagnostics();
-let diagTaps = 0;
-let diagLast = 0;
-byId('home-settings').addEventListener('click', () => {
-  const now = Date.now();
-  diagTaps = now - diagLast < 700 ? diagTaps + 1 : 1;
-  diagLast = now;
-  if (diagTaps >= 5) { diagTaps = 0; showViewportDiagnostics(); }
+// Долгое нажатие на шестерёнку (1.2 с) тоже открывает диагностику.
+let diagHold = 0;
+let diagSuppressClick = false;
+const gearButton = byId('home-settings');
+gearButton.addEventListener('pointerdown', () => {
+  clearTimeout(diagHold);
+  diagHold = setTimeout(() => {
+    diagSuppressClick = true;
+    showViewportDiagnostics();
+  }, 1200);
 });
+for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+  gearButton.addEventListener(eventName, () => clearTimeout(diagHold));
+}
+gearButton.addEventListener('click', (event) => {
+  if (!diagSuppressClick) return;
+  diagSuppressClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
