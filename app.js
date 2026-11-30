@@ -1975,7 +1975,7 @@ function showViewportDiagnostics() {
   if (document.getElementById(DIAG_ID)) return;
   const box = document.createElement('pre');
   box.id = DIAG_ID;
-  box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:9999;margin:0;max-width:calc(100% - 12px);'
+  box.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:9999;margin:0;max-width:calc(100% - 12px);'
     + 'padding:6px 8px;background:rgba(0,0,0,.85);color:#7fff9f;font:10px/1.35 monospace;'
     + 'white-space:pre-wrap;border:1px solid #7fff9f;pointer-events:none';
   const top = document.createElement('div');
@@ -1994,6 +1994,7 @@ function showViewportDiagnostics() {
     const game = byId('game');
     box.textContent = [
       `inner ${innerWidth}×${innerHeight}  dpr ${devicePixelRatio}`,
+      `meta ${document.querySelector('meta[name=\"viewport\"]')?.content || '—'}`,
       `vv ${vv ? `${Math.round(vv.width)}×${Math.round(vv.height)} off ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(3)}` : '—'}`,
       `screen ${screen.width}×${screen.height}  standalone ${navigator.standalone === true}`,
       `doc ${document.documentElement.clientWidth}×${document.documentElement.clientHeight} scrollH ${document.documentElement.scrollHeight}`,
