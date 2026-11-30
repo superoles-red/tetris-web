@@ -51,7 +51,15 @@ export class CartridgeAudio {
         this.context = context;
         this.gain = context.createGain();
         this.gain.gain.value = this.muted ? 0 : 0.8;
-        this.gain.connect(context.destination);
+        // Лимитер: убирает клиппинг/«рябь» при громких аккордах APU.
+        this.limiter = context.createDynamicsCompressor();
+        this.limiter.threshold.value = -8;
+        this.limiter.knee.value = 6;
+        this.limiter.ratio.value = 8;
+        this.limiter.attack.value = .003;
+        this.limiter.release.value = .15;
+        this.gain.connect(this.limiter);
+        this.limiter.connect(context.destination);
         this.needsReplacement = false;
         this.needsCheck = true;
         context.addEventListener('statechange', () => {

@@ -558,58 +558,14 @@ export class Compositor {
       this.game.style.setProperty('--portrait-top-line', contentTop + 'px');
     }
     if (this.shared) {
-      // В оригинале общий колодец той же высоты, что одиночный (шире на 2 клетки).
-      // Размещаем NEXT/NEXT CPU и счёт НАД колодцем, чтобы сохранить масштаб (k)
-      // и высоту как в solo; на низких экранах — компактная правая колонка.
-      const available = fieldBottom - contentTop - pad;
-      const soloK = Math.min((w - infoW - 2 * pad) / WELL_W, available / WELL_H);
-      const desiredHeight = 192 * soloK;
-      const hudHeight = (hs) => 12 + 8 * hs + 6 + 24 * hs * 1.4 + 10 + (8 * hs * .8 + 8 * hs * .8 * 1.4 + 6);
-      let hs = 1.6;
-      let hudH = hudHeight(hs);
-      if (hudH > available - desiredHeight) { hs = 1.2; hudH = hudHeight(hs); }
-      if (hudH > available - desiredHeight && available - desiredHeight < 70) {
-        // Низкий экран: компактная правая колонка, колодец чуть меньше solo.
-        const k = Math.min(soloK, (w - 2 * pad - 70) / 112);
-        const wellW = 112 * k;
-        this.sharedWell(pad, contentTop, k);
-        wellGeom = { left: pad, top: contentTop, width: 112 * k };
-        infoW = Math.max(60, w - (pad + wellW + pad));
-      } else {
-        const wellY = contentTop + hudH + pad;
-        // Оставляем справа место под кнопку «вниз».
-        const k = Math.min(soloK, (fieldBottom - wellY - pad) / 192, (w - 2 * pad - 52) / 112);
-        const half = (w - 2 * pad) / 2;
-        const nextY = contentTop;
-        const labelH = 8 * hs;
-        const previewScale = hs * 1.4;
-        const previewH = 24 * previewScale;
-        const drawNext = (cx, preview, cpu) => {
-          const label = this.labels.next;
-          const small = Math.min(hs, (half - 6) / label[2]);
-          const unit = Math.max(1, (small * 8) / 7);
-          const cpuWidth = cpu ? 3 * 5 * unit + 2 * unit : 0;
-          const labelCx = cx - cpuWidth / 2;
-          this.fit(label, labelCx, nextY, small);
-          if (cpu) this.drawCpuLabel(labelCx, nextY, small, label[2] * small);
-          if (preview) this.fit(preview, cx, nextY + labelH + 6, previewScale, half - 6);
-        };
-        drawNext(pad + half / 2, this.preview, false);
-        drawNext(w - pad - half / 2, this.preview2, true);
-        const scoreY = nextY + labelH + 6 + previewH + 10;
-        const scoreScale = hs * .8;
-        this.metric('score', pad + half * .5, scoreY, half * .9, scoreScale);
-        this.metric('lines', pad + half * 1.5, scoreY, half * .9, scoreScale);
-        // Слева: справа снизу живёт кнопка «вниз», колодец не должен её задевать.
-        this.sharedWell(pad, wellY, k);
-        if (this.game) {
-          const wellW = 112 * k;
-          const wellX = (w - wellW) / 2;
-          this.game.style.setProperty('--well-left', wellX + 'px');
-          this.game.style.setProperty('--well-width', wellW + 'px');
-        }
-        return;
-      }
+      // Общий колодец слева, NEXT/NEXT CPU/счёт/линии — правой колонкой,
+      // начиная с линии верхней границы колодца (как в одиночной игре).
+      const k = Math.min((fieldW - 2 * pad) / 112, (fieldBottom - contentTop - pad) / 192);
+      const wellW = 112 * k;
+      const wellX = (fieldW - wellW) / 2;
+      this.sharedWell(wellX, contentTop, k);
+      wellGeom = { left: wellX, top: contentTop, width: wellW };
+      infoW = Math.max(60, w - (wellX + wellW + pad));
     } else if (!this.opponent) {
       // HIGH SCORE — над колодцем, но ниже паузы.
       const highScale = Math.max(.8, Math.min(1.3, w / 330));
@@ -634,8 +590,8 @@ export class Compositor {
     const centerX = colX + colW / 2;
     const fitScale = (heightLeft) => Math.min(1.35, colW / 46, Math.max(.8, heightLeft / 120));
     let scale = fitScale(fieldBottom - (wellGeom?.top ?? contentTop) - 4 * (18 + 8));
-    // NEXT должен начинаться в одну линию с верхом колодца.
-    let y = wellGeom ? wellGeom.top - 12 * scale : contentTop;
+    // Блок информации начинается ровно с верхней границы колодца.
+    let y = wellGeom ? wellGeom.top : contentTop;
     if (this.game && wellGeom) {
       this.game.style.setProperty('--well-left', wellGeom.left + 'px');
       this.game.style.setProperty('--well-width', wellGeom.width + 'px');
@@ -669,7 +625,7 @@ export class Compositor {
     }
     metric('score');
     metric('lines');
-    if (!this.shared) metric('level');
+    if (!this.opponent) metric('level');
     // Статистика выпавших фигур — под очками (в обычном режиме; для
     // мультирежимов пока не рисуем, чтобы не показывать чужие панели).
     if (!this.opponent && !this.shared) {
