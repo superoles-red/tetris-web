@@ -14,11 +14,11 @@
 #game[data-scene="play"]:not([inert]) .pad { display: block; }
 
 .pad .moves, .pad .turns {
-  position: absolute; bottom: 6px; display: flex;
+  position: absolute; bottom: calc(var(--device-safe-bottom, 0px) + 6px); display: flex;
   gap: var(--gap); height: var(--key-height); padding: 0;
 }
-.pad .moves { left: var(--edge); width: calc(50% - var(--edge) - var(--gap) / 2); }
-.pad .turns { right: var(--edge); width: calc(50% - var(--edge) - var(--gap) / 2); }
+.pad .moves { left: calc(var(--device-safe-left, 0px) + var(--edge)); width: calc(50% - var(--edge) - var(--gap) / 2); }
+.pad .turns { right: calc(var(--device-safe-right, 0px) + var(--edge)); width: calc(50% - var(--edge) - var(--gap) / 2); }
 
 .pad .key {
   position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0;
@@ -76,7 +76,9 @@
 
 /* Кнопка паузы */
 .pad .utility {
-  position: absolute; top: var(--edge); right: var(--edge);
+  position: absolute;
+  top: calc(var(--ui-safe-top, 0px) + var(--edge));
+  right: calc(var(--device-safe-right, 0px) + var(--edge));
   width: var(--pause-size); height: var(--pause-size); padding: 0;
   border: var(--cap-border); background: var(--cap-fill);
   box-shadow: inset 0 0 0 1px #0000b4, 0 2px 0 rgb(0 0 0 / 70%);
@@ -90,7 +92,7 @@
 
 /* Большая зона сброса справа по центру. */
 .pad > .down {
-  position: absolute; right: var(--edge); top: 45%; transform: translateY(-50%);
+  position: absolute; right: calc(var(--device-safe-right, 0px) + var(--edge)); top: 45%; transform: translateY(-50%);
   width: 68px; height: 132px;
 }
 
@@ -106,10 +108,10 @@
   }
   .pad > .down {
     top: auto;
-    bottom: calc(var(--key-height) + 16px);
+    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-height) + 16px);
     width: var(--key-height);
     height: calc(var(--key-height) * 2);
-    right: calc(var(--edge) + (var(--portrait-info-width) - 2 * var(--edge) - var(--key-height)) / 2);
+    right: calc(var(--device-safe-right, 0px) + var(--edge) + (var(--portrait-info-width) - 2 * var(--edge) - var(--key-height)) / 2);
   }
   /* В WITH COMPUTER правой колонки нет — кнопка «вниз» у края, чтобы не
      перекрывать общий колодец. */
@@ -120,14 +122,15 @@
   }
   .pad { --pause-size: clamp(50px, 13.5vw, 62px); }
   .pad .utility {
-    top: 8px;
+    top: calc(var(--ui-safe-top, 0px) + 8px);
     right: calc(var(--device-safe-right, 0px) + var(--edge));
-    width: calc(var(--pause-size) * 2);
-    height: calc(var(--pause-size) * .65);
+    /* Квадрат: 2/3 от прежней ширины (2*pause-size). */
+    width: calc(var(--pause-size) * 1.3333);
+    height: calc(var(--pause-size) * 1.3333);
   }
   .pad .utility::before {
-    width: 10px; height: 14px;
-    border-left: 4px solid var(--ice); border-right: 4px solid var(--ice);
+    width: 12px; height: 16px;
+    border-left: 5px solid var(--ice); border-right: 5px solid var(--ice);
   }
 }
 
@@ -137,7 +140,7 @@
   .pad .turns { width: min(28%, 210px); }
   .pad > .down {
     top: auto;
-    bottom: calc(var(--key-height) + 12px);
+    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-height) + 12px);
     width: clamp(72px, 11%, 96px);
     height: clamp(56px, 20vh, 96px);
   }

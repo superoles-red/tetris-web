@@ -343,9 +343,10 @@ export async function applyGameSkin(options = {}) {
   // из английского картриджа; на русском ROM английских глифов нет, поэтому
   // для ENG-интерфейса оставляем системный шрифт.
   const romLanguage = options.romLanguage ?? language;
-  const canBuildFont = language === 'ru' || romLanguage === 'en';
-  const font = options.chr && canBuildFont
-    ? await installGameFont(options.chr, language, family, { advance })
+  // Шрифт строим всегда, когда есть CHR: в нём обе письменности, поэтому
+  // русские имена в рекордах выглядят нашим шрифтом даже в EN-интерфейсе.
+  const font = options.chr
+    ? await installGameFont(options.chr, language, family, { advance, romLanguage })
     : null;
   assets.font = font;
   if (!root) return { applied: false, font, assets };

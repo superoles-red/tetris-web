@@ -58,20 +58,18 @@ button:disabled { opacity: .5; cursor: default; }
 img { -webkit-user-drag: none; }
 img, canvas, .panel { image-rendering: pixelated; }
 
-#machine { position: relative; height: var(--phone-app-height, 100dvh); }
+/* Машина на весь экран: фон не обрезается safe-зонами. */
+#machine { position: fixed; inset: 0; height: auto; }
 #machine::before {
   content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background: transparent;
 }
 
-#game {
-  position: absolute;
-  /* До самого низа: канва рисует фон и в safe-зоне — нет тёмной полосы снизу. */
-  inset: var(--ui-safe-top) var(--device-safe-right) 0 var(--device-safe-left);
-}
+#game, #overlay { position: absolute; inset: 0; }
+/* Безопасные зоны только для контента, не для фона. */
 #overlay {
-  position: absolute;
-  inset: var(--ui-safe-top) var(--device-safe-right) var(--device-safe-bottom) var(--device-safe-left);
+  padding: calc(var(--ui-safe-top, 0px) + 8px) calc(var(--device-safe-right, 0px) + 8px)
+           calc(var(--device-safe-bottom, 0px) + 8px) calc(var(--device-safe-left, 0px) + 8px);
 }
 #game { touch-action: none; overflow: hidden; }
 #screen { position: absolute; inset: 0; }
@@ -97,7 +95,7 @@ img, canvas, .panel { image-rendering: pixelated; }
 #overlay {
   z-index: 4; display: flex; flex-direction: column; align-items: center;
   justify-content: flex-start; gap: 10px;
-  padding: 8px; overflow: auto; touch-action: pan-y;
+  overflow: auto; touch-action: pan-y;
 }
 /* Панель центрируется по вертикали; при переполнении — прокрутка. */
 #panel { flex: 0 0 auto; margin-block: auto; }
@@ -124,7 +122,7 @@ img, canvas, .panel { image-rendering: pixelated; }
   border: 30px solid var(--gold);
   border-image: var(--frame-image) 30 / 30px / 0 repeat;
   display: grid; place-items: center; gap: clamp(7px, 1.8dvh, 13px);
-  width: min(100%, 386px);
+  width: min(100%, 430px);
   max-width: 100%;
   min-width: 0;
   padding: clamp(10px, 2.6dvh, 18px) clamp(9px, 3vw, 14px);
@@ -138,9 +136,9 @@ img, canvas, .panel { image-rendering: pixelated; }
 /* титульная картинка из ROM игрока */
 #art { display: grid; place-items: center; width: 100%; margin: 0; }
 #art[hidden] { display: none; }
-#art-canvas { display: block; width: min(100%, 336px, 40dvh); height: auto; image-rendering: pixelated; background: #000; }
+#art-canvas { display: block; width: min(100%, 380px, 44dvh); height: auto; image-rendering: pixelated; background: #000; }
 #art-canvas[hidden] { display: none; }
-#art-image { display: block; width: min(100%, 336px, 40dvh); height: auto; image-rendering: pixelated; }
+#art-image { display: block; width: min(100%, 380px, 44dvh); height: auto; image-rendering: pixelated; }
 #art-placeholder { position: relative; display: block; width: min(100%, 268px); aspect-ratio: 192 / 120; }
 #art-placeholder .cover-cell {
   position: absolute; width: 11%; aspect-ratio: 1; border: 2px solid #000;

@@ -243,27 +243,26 @@ export function buildTtf(glyphs, family = 'TengenCart', { advance = UNITS } = {}
  * @param {Uint8Array} chr полный CHR-ROM (8 КиБ-банки подряд)
  * @param {'en'|'ru'} language
  */
-export function glyphsFromRom(chr, language = 'en') {
+export function glyphsFromRom(chr, language = 'en', { romLanguage = language } = {}) {
   const glyphs = new Map();
   glyphs.set(' ', new Uint8Array(9));
   const bank = chr.subarray(0, 8192);
-  if (language === 'ru') {
-    // Буквы — наш шрифт (кириллица + латиница), чтобы любые имена в рекордах
-    // рисовались в стиле игры, а не системным шрифтом.
-    for (const [ch, rows] of BUILTIN_GLYPHS) {
-      if (/[0-9]/.test(ch)) continue;
-      glyphs.set(ch, rowsFromStrings(rows));
-    }
-    for (const [ch, rows] of BUILTIN_LATIN) glyphs.set(ch, rowsFromStrings(rows));
-  } else {
-    // Английские буквы — из картриджа.
+  // Латиница: в английском ROM берём красивые глифы картриджа, иначе —
+  // наш встроенный набор. Кириллица всегда наша, поэтому имена в рекордах
+  // рисуются пиксельным шрифтом независимо от языка интерфейса/ROM.
+  if (romLanguage === 'en') {
     for (const ch of LATIN) {
       if (/[0-9]/.test(ch)) continue;
       glyphs.set(ch, glyphFromChr(bank, ch.charCodeAt(0)));
     }
+  } else {
+    for (const [ch, rows] of BUILTIN_LATIN) glyphs.set(ch, rowsFromStrings(rows));
   }
-  // Цифры — наш пиксельный набор, нарисованный по формам оригинального ROM:
-  // одинаковые во всех языках, чтобы русские и английские рекорды совпадали.
+  for (const [ch, rows] of BUILTIN_GLYPHS) {
+    if (/[0-9]/.test(ch)) continue;
+    if (ch.codePointAt(0) >= 0x0400) glyphs.set(ch, rowsFromStrings(rows));
+  }
+  // Цифры — наш набор по формам оригинального ROM, одинаковый везде.
   for (const [ch, rows] of BUILTIN_GLYPHS) {
     if (/[0-9]/.test(ch)) glyphs.set(ch, rowsFromStrings(rows));
   }
@@ -278,10 +277,10 @@ export function glyphsFromRom(chr, language = 'en') {
  * @param {string} family
  * @returns {Promise<string|null>}
  */
-export async function installGameFont(chr, language, family, { advance = UNITS } = {}) {
+export async function installGameFont(chr, language, family, { advance = UNITS, romLanguage = language } = {}) {
   if (typeof FontFace === 'undefined' || typeof document === 'undefined') return null;
   try {
-    const glyphs = glyphsFromRom(chr, language);
+    const glyphs = glyphsFromRom(chr, language, { romLanguage });
     const ttf = buildTtf(glyphs, family, { advance });
     const face = new FontFace(family, ttf);
     await face.load();

@@ -1,7 +1,8 @@
 export const SAMPLE_RATE = 48000;
-const BLOCK_SIZE = 1024;
-const START_LEAD = .018;
-const MAX_LEAD = .108;
+// Больше блок и запас — меньше щелчков при занятом main thread.
+const BLOCK_SIZE = 2048;
+const START_LEAD = .06;
+const MAX_LEAD = .22;
 const CLOCK_CHECK_MS = 450;
 const RESUME_TIMEOUT = 900;
 
