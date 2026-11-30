@@ -122,8 +122,8 @@
   .pad .utility {
     top: 8px;
     right: calc(var(--device-safe-right, 0px) + var(--edge));
-    width: calc(var(--pause-size) * .65);
-    height: calc(var(--pause-size) * 2);
+    width: calc(var(--pause-size) * 2);
+    height: calc(var(--pause-size) * .65);
   }
   .pad .utility::before {
     width: 10px; height: 14px;
