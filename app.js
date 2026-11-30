@@ -375,13 +375,8 @@ function renderSettingsInstall() {
   const container = byId('settings-install');
   container.replaceChildren();
   if (!installer) return;
-  if (installer.installed || installer.standalone) {
-    const note = document.createElement('p');
-    note.className = 'installed-note';
-    note.textContent = t.installInstalled;
-    container.append(note);
-    return;
-  }
+  // Статус «Done» в настройках не показываем — он не нужен.
+  if (installer.installed || installer.standalone) return;
   if (!installer.eligible) return;
   const button = document.createElement('button');
   button.type = 'button';
@@ -524,7 +519,9 @@ function menu(name, { focus = true } = {}) {
   applyArtVisibility();
   byId('home-settings').hidden = name !== 'home';
   const settingsFooter = byId('settings-footer');
-  if (settingsFooter) settingsFooter.hidden = !(name === 'settings' && Boolean(rom));
+  if (settingsFooter) {
+    settingsFooter.hidden = !(name === 'settings' && Boolean(rom) && settingsReturn !== 'pause');
+  }
   for (const [key, id] of Object.entries(VIEW_ELEMENTS)) byId(id).hidden = key !== name;
   notice.hidden = true;
   if (name === 'cover') renderCard();

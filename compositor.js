@@ -538,7 +538,10 @@ export class Compositor {
     const fieldBottom = h - this.controlsHeight;
     // Верхняя линия: под кнопкой паузы. Колодец и информация начинаются
     // с одной линии, пауза — выше.
-    const topLine = pad + (this.pauseSize || 46) + pad + 8;
+    // В портрете кнопка паузы стала прямоугольной (высота ×2) — учитываем её
+    // реальную высоту, чтобы информация не заезжала под неё.
+    const pauseReserve = (this.pauseSize || 46) * 2;
+    const topLine = pad + pauseReserve + pad + 8;
     if (this.shared) {
       // В оригинале общий колодец той же высоты, что одиночный (шире на 2 клетки).
       // Размещаем NEXT/NEXT CPU и счёт НАД колодцем, чтобы сохранить масштаб (k)
@@ -585,6 +588,17 @@ export class Compositor {
         this.sharedWell(pad, wellY, k);
         return;
       }
+    } else if (!this.opponent) {
+      // Над колодцем — HIGH SCORE (в одиночной игре; в VS/WITH такой панели
+      // в оригинальном кадре на этом месте нет).
+      const highScale = Math.min(1.5, w / 300);
+      const highH = (8 + 4 + 8 * 1.4) * highScale + 6;
+      const wellTop = topLine + highH + pad;
+      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - wellTop - pad) / WELL_H);
+      const wellW = WELL_W * k;
+      const wellX = (fieldW - wellW) / 2;
+      this.metric('high', wellX + wellW / 2, topLine, wellW, highScale);
+      this.well(wellX, wellTop, k);
     } else {
       const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - topLine - pad) / WELL_H);
       this.well((fieldW - WELL_W * k) / 2, topLine, k);

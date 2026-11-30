@@ -122,6 +122,12 @@
   .pad .utility {
     top: 8px;
     right: calc(var(--device-safe-right, 0px) + var(--edge));
+    width: calc(var(--pause-size) * .65);
+    height: calc(var(--pause-size) * 2);
+  }
+  .pad .utility::before {
+    width: 10px; height: 14px;
+    border-left: 4px solid var(--ice); border-right: 4px solid var(--ice);
   }
 }
 
