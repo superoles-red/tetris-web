@@ -100,7 +100,7 @@
 
 @media (orientation: portrait) {
   #game {
-    --portrait-info-width: clamp(104px, 29vw, 136px);
+    --portrait-info-width: clamp(92px, 25vw, 112px);
     --portrait-drop-width: var(--portrait-info-width);
     --portrait-drop-top: 48%;
     --portrait-drop-height: clamp(64px, 9.5vh, 92px);
@@ -131,7 +131,7 @@
     bottom: calc(var(--device-safe-bottom, 0px) + var(--key-size) + 30px);
     width: var(--down-width, calc(var(--key-height) * 1.25));
     right: var(--down-right, calc(var(--device-safe-right, 0px) + var(--edge)));
-    height: calc(var(--key-height) * 2);
+    height: calc(var(--key-size) * 2.8);
   }
   /* В WITH COMPUTER правой колонки нет — кнопка «вниз» у края, чтобы не
      перекрывать общий колодец. */

@@ -1589,8 +1589,10 @@ function renderSavedMenu() {
   byId('confirm-no').textContent = t.no;
   byId('confirm-yes').textContent = t.yes;
   const preview = document.querySelector('.saved-preview');
-  // Картинку прошлой сессии показываем только при «Продолжить».
-  const showPreview = !change && confirmIntent === 'continue' && Boolean(savedInfo);
+  // Снимок колодца прошлой сессии — при «Продолжить» и когда предлагаем
+  // начать новую игру поверх сохранённой.
+  const previewIntents = new Set(['continue', 'replace', 'new-game']);
+  const showPreview = !change && previewIntents.has(confirmIntent) && Boolean(savedInfo);
   preview.hidden = !showPreview;
   byId('confirm-no').classList.toggle('danger', change);
   byId('confirm-yes').classList.toggle('danger', change);
@@ -1722,7 +1724,6 @@ byId('cover-legal').onclick = openLegal;
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
 byId('legal-back').onclick = () => menu(legalReturn);
-byId('legal-diag').onclick = showViewportDiagnostics;
 
 byId('confirm-no').onclick = () => {
   suppressMenuMusic = false;
@@ -2036,23 +2037,4 @@ function showViewportDiagnostics() {
   box.addEventListener('click', hide);
 }
 if (new URLSearchParams(location.search).has('diag')) showViewportDiagnostics();
-// Долгое нажатие на шестерёнку (1.2 с) тоже открывает диагностику.
-let diagHold = 0;
-let diagSuppressClick = false;
-const gearButton = byId('home-settings');
-gearButton.addEventListener('pointerdown', () => {
-  clearTimeout(diagHold);
-  diagHold = setTimeout(() => {
-    diagSuppressClick = true;
-    showViewportDiagnostics();
-  }, 1200);
-});
-for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
-  gearButton.addEventListener(eventName, () => clearTimeout(diagHold));
-}
-gearButton.addEventListener('click', (event) => {
-  if (!diagSuppressClick) return;
-  diagSuppressClick = false;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-}, true);
+
