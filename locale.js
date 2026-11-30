@@ -200,6 +200,7 @@ export const translations = {
     legalLicense: 'Shell and recompiler code is MIT: github.com/superoles-red/tetris-web. Thanks to the NES emulation community for reference tests.',
     legalRights: 'Rights holders: open an issue in the repository — we will take the page down.',
     legalNoFiles: 'No game files in the repository: the title screen is rendered from your ROM in the browser.',
+    legalDiag: 'SCREEN DIAGNOSTICS',
 
     // Accessibility
     ariaMachine: 'Tengen Tetris',
@@ -415,6 +416,7 @@ export const translations = {
     legalLicense: 'Код оболочки и перекомпилятора — MIT: github.com/superoles-red/tetris-web. Спасибо сообществу NES-эмуляции за эталонные тесты.',
     legalRights: 'Правообладателям: напишите issue в репозитории — страницу отключим.',
     legalNoFiles: 'Игровых файлов в репозитории нет: титульный экран рисуется из вашего ROM в браузере.',
+    legalDiag: 'ДИАГНОСТИКА ЭКРАНА',
 
     // Accessibility
     ariaMachine: 'Тетрис (Tengen)',
