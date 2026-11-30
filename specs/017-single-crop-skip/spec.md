@@ -12,11 +12,11 @@ still not reliable and needs a follow-up (see "Pending").
      top-out);
    - should be centered and styled as a normal in-game button — **Done** (`.action.primary`
      centered, min-height 52, 78% width);
-   - should actually skip to the record entry — **Done**: the button appears for VS not
-     later than 25 s of the run (or immediately on detected top-out/gameover), the game
-     switches to ×10, and pressing it switches to ×60 + auto-advance and leads to the
-     records screen (E2E: pressed at 27 s → records at 45 s);
-   - speed ×10 — **Done**: `engine.setSpeed(10)` while the button is visible.
+   - button appears right after the player loses: scene `gameover`/`dance` (game-over
+     music finished / winner dancers) or detected top-out;
+   - speed ×50 while the player has lost (skips the winner's dancers quickly);
+   - pressing the button **immediately** closes the run and opens the records screen —
+     no muting/CPU demo/dancers (E2E: forced press → `records` menu in <1 s).
 4. Zoom-in of the whole picture after a loss. Two causes fixed: (a) `Compositor.resize()`
    ignores a hidden/zero-size canvas and every frame re-syncs the buffer with CSS;
    (b) the real culprit — on the game-over screen the bottom buttons are hidden, so the
