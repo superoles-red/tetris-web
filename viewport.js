@@ -31,12 +31,19 @@ export function bindPhoneInsets() {
     // iOS standalone может отдавать вьюпорт короче экрана (на высоту статус-бара):
     // тогда низ экрана вне страницы и его не закрасить CSS. Принудительно задаём
     // высоту layout viewport равной физическому экрану.
-    if (standalone && screen.height >= layoutHeight) {
-      const meta = document.querySelector('meta[name="viewport"]');
-      if (meta && !meta.dataset.fullHeight) {
-        meta.dataset.fullHeight = '1';
-        meta.content = `width=device-width, height=${Math.round(screen.height)}, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content`;
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (meta) {
+      if (!meta.dataset.baseContent) meta.dataset.baseContent = meta.content;
+      const portrait = layoutHeight >= width;
+      if (standalone && portrait) {
+        const content = `width=device-width, height=${Math.round(screen.height)}, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content`;
+        if (meta.content !== content) meta.content = content;
+      } else if (meta.dataset.fullHeight === '1' || meta.content.includes('height=')) {
+        // Ландшафт/обычный режим: возвращаем исходный viewport, иначе всё уезжает.
+        meta.content = meta.dataset.baseContent;
+        meta.dataset.fullHeight = '0';
       }
+      if (standalone && portrait) meta.dataset.fullHeight = '1';
     }
 
     if (!standalone) {

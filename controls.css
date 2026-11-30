@@ -106,9 +106,13 @@
     --portrait-drop-height: clamp(64px, 9.5vh, 92px);
     --portrait-controls-height: clamp(80px, 21vw, 96px);
   }
+  /* Кнопки приподняты над нижней safe-зоной (сама зона остаётся фону). */
+  .pad .moves, .pad .turns {
+    bottom: calc(var(--device-safe-bottom, 0px) + 20px);
+  }
   .pad > .down {
     top: auto;
-    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-height) + 16px);
+    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-height) + 30px);
     width: calc(var(--key-height) * 1.25);
     height: calc(var(--key-height) * 2);
     right: calc(var(--device-safe-right, 0px) + var(--edge) + (var(--portrait-info-width) - 2 * var(--edge) - var(--key-height)) / 2);
