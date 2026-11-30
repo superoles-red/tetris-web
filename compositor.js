@@ -542,10 +542,18 @@ export class Compositor {
     const fieldBottom = h - this.controlsHeight;
     // Верхняя линия: под кнопкой паузы. Колодец и информация начинаются
     // с одной линии, пауза — выше.
-    // В портрете кнопка паузы — широкий низкий прямоугольник; резервируем
-    // её фактическую высоту, чтобы информация не заезжала под неё.
-    const pauseReserve = (this.pauseSize || 46) * 1.3333 + 8;
-    const topLine = (this.safeTop || 0) + pad + pauseReserve + pad + 8;
+    // Нижняя граница кнопки паузы — это линия, с которой начинаются колодец
+    // и информационная колонка (NEXT/линии/уровень).
+    const pauseEl = document.getElementById('pause-key');
+    const measured = pauseEl ? Math.round(pauseEl.getBoundingClientRect().height) : 0;
+    const pauseReserve = measured > 0 ? measured : (this.pauseSize || 46);
+    const pauseTop = (this.safeTop || 0) + pad;
+    // Пауза — в одной строке с HIGH SCORE, её низ = верх колодца и инфы.
+    const topLine = pauseTop + pauseReserve;
+    if (this.game) {
+      this.game.style.setProperty('--pause-top', pauseTop + 'px');
+      this.game.style.setProperty('--portrait-top-line', topLine + 'px');
+    }
     if (this.shared) {
       // В оригинале общий колодец той же высоты, что одиночный (шире на 2 клетки).
       // Размещаем NEXT/NEXT CPU и счёт НАД колодцем, чтобы сохранить масштаб (k)
@@ -593,16 +601,14 @@ export class Compositor {
         return;
       }
     } else if (!this.opponent) {
-      // Над колодцем — HIGH SCORE (в одиночной игре; в VS/WITH такой панели
-      // в оригинальном кадре на этом месте нет).
-      const highScale = Math.min(1.5, w / 300);
-      const highH = (8 + 4 + 8 * 1.4) * highScale + 6;
-      const wellTop = topLine + highH + pad;
-      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - wellTop - pad) / WELL_H);
+      // HIGH SCORE — в одной полосе с кнопкой паузы (слева от неё), а колодец
+      // начинается ровно с нижней границы паузы.
+      const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - topLine - pad) / WELL_H);
       const wellW = WELL_W * k;
       const wellX = (fieldW - wellW) / 2;
-      this.metric('high', wellX + wellW / 2, topLine, wellW, highScale);
-      this.well(wellX, wellTop, k);
+      const highScale = Math.max(.8, Math.min(1.3, w / 330, (pauseReserve - 2) / 23.2));
+      this.metric('high', wellX + wellW / 2, pauseTop, wellW, highScale);
+      this.well(wellX, topLine, k);
     } else {
       const k = Math.min((fieldW - 2 * pad) / WELL_W, (fieldBottom - topLine - pad) / WELL_H);
       this.well((fieldW - WELL_W * k) / 2, topLine, k);

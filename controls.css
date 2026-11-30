@@ -109,7 +109,7 @@
   .pad > .down {
     top: auto;
     bottom: calc(var(--device-safe-bottom, 0px) + var(--key-height) + 16px);
-    width: var(--key-height);
+    width: calc(var(--key-height) * 1.25);
     height: calc(var(--key-height) * 2);
     right: calc(var(--device-safe-right, 0px) + var(--edge) + (var(--portrait-info-width) - 2 * var(--edge) - var(--key-height)) / 2);
   }
@@ -117,20 +117,20 @@
      перекрывать общий колодец. */
   #game[data-opponent="with"] .pad > .down {
     right: calc(var(--device-safe-right, 0px) + var(--edge));
-    width: 46px;
+    width: 56px;
     height: 92px;
   }
-  .pad { --pause-size: clamp(50px, 13.5vw, 62px); }
+  .pad { --pause-size: clamp(44px, 11.9vw, 52px); }
   .pad .utility {
-    top: calc(var(--ui-safe-top, 0px) + 8px);
+    /* Нижняя граница кнопки = линия старта колодца и информации. */
+    top: var(--pause-top, calc(var(--ui-safe-top, 0px) + 8px));
     right: calc(var(--device-safe-right, 0px) + var(--edge));
-    /* Квадрат: 2/3 от прежней ширины (2*pause-size). */
-    width: calc(var(--pause-size) * 1.3333);
-    height: calc(var(--pause-size) * 1.3333);
+    width: var(--pause-size);
+    height: var(--pause-size);
   }
   .pad .utility::before {
-    width: 12px; height: 16px;
-    border-left: 5px solid var(--ice); border-right: 5px solid var(--ice);
+    width: 10px; height: 14px;
+    border-left: 4px solid var(--ice); border-right: 4px solid var(--ice);
   }
 }
 
