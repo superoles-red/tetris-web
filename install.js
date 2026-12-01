@@ -170,6 +170,18 @@ export function initInstall({ onStateChange = () => {}, canReload = () => true }
     prompt,
     platformHint,
     checkReady: prepareOffline,
+    /** Принудительная проверка обновлений: 'found' | 'none' | 'error'. */
+    async checkUpdates() {
+      if (!registration) return 'error';
+      try {
+        await registration.update();
+      } catch {
+        return 'error';
+      }
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      if (updateReady || registration.installing || registration.waiting) return 'found';
+      return 'none';
+    },
     /** Сбросить кэш обновления, если игрок сам согласился. */
     applyUpdate() {
       if (registration?.waiting) registration.waiting.postMessage({ type: 'skip-waiting' });
