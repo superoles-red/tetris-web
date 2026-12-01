@@ -171,8 +171,12 @@ html::before {
     max-width: 22%;
     transform: none;
     text-align: left;
-    font-size: clamp(9px, 2.3vw, 11px);
-    overflow-wrap: anywhere;
+    /* Размер подгоняем под ширину полосы, чтобы целое слово влезало. */
+    font-size: clamp(8px, calc(var(--high-width, 120px) / 6.5), 11px);
+    /* Переносим только по словам, никогда по буквам. */
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
   }
 }
 .records-high { margin: 0 0 2px; color: var(--gold); font: 700 clamp(11px, 3vw, 13px)/1.2 var(--game-font); text-transform: uppercase; }
