@@ -52,6 +52,7 @@
         <picture id="art">
           <canvas id="art-canvas" aria-hidden="true" hidden></canvas>
           <img id="art-image" alt="" draggable="false" hidden>
+          <img id="cover-art" src="./assets/icons/icon-512.png" alt="" draggable="false" hidden>
           <span id="art-placeholder" aria-hidden="true">
             <i class="cover-cell c1"></i><i class="cover-cell c2"></i><i class="cover-cell c3"></i><i class="cover-cell c4"></i>
           </span>
@@ -74,6 +75,7 @@
             <button id="rom-error-retry" class="action primary" type="button"></button>
           </div>
           <p id="cover-note" class="note"></p>
+          <button id="cover-help" class="link-button" type="button" data-i18n="romHelpLink"></button>
           <button id="cover-legal" class="link-button legal-link" type="button" data-i18n="legalLink"></button>
         </div>
 
@@ -85,6 +87,14 @@
           </div>
           <p id="home-mode-note" class="note" hidden></p>
           <button id="home-legal" class="link-button legal-link" type="button" data-i18n="legalLink"></button>
+        </div>
+
+        <div class="screen" id="rom-help" hidden>
+          <h1 data-i18n="romHelpTitle"></h1>
+          <p class="hint" data-i18n="romHelpNoShip"></p>
+          <p class="hint" data-i18n="romHelpSearch"></p>
+          <p class="hint" data-i18n="romHelpLoad"></p>
+          <button id="rom-help-back" class="action primary" type="button" data-i18n="back"></button>
         </div>
 
         <div class="screen" id="install-help" hidden>

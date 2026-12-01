@@ -66,13 +66,14 @@ const VIEW_ELEMENTS = {
   'record-edit': 'record-edit-menu',
   'record-confirm': 'record-confirm-menu',
   confirm: 'confirm-menu',
-  legal: 'legal-screen'
+  legal: 'legal-screen',
+  'rom-help': 'rom-help'
 };
 const FOCUS_ORDER = {
   cover: 'step-rom', 'install-help': 'install-help-continue',
   home: 'play', setup: 'start', pause: 'resume', settings: 'settings-back',
   records: 'records-back', 'record-edit': 'record-edit-title', 'record-confirm': 'record-confirm-no',
-  confirm: 'confirm-no', legal: 'legal-back'
+  confirm: 'confirm-no', legal: 'legal-back', 'rom-help': 'rom-help-back'
 };
 const BUTTON_LABELS = { left: 'ariaLeft', right: 'ariaRight', down: 'ariaDown', a: 'ariaA', b: 'ariaB' };
 const PLATFORM_KEYS = {
@@ -521,7 +522,15 @@ function applyArtVisibility() {
   const animated = view === 'home' && mode === MODE_FULL && engineState === 'ready' && Boolean(rom);
   const show = animated || (view === 'home' ? Boolean(titleArtUrl) : view === 'cover');
   byId('art').hidden = !show;
-  if (animated) {
+  const coverArt = byId('cover-art');
+  const placeholder = byId('art-placeholder');
+  const showCoverArt = (view === 'cover' || view === 'rom-help') && Boolean(coverArt);
+  if (coverArt) coverArt.hidden = !showCoverArt;
+  if (placeholder) placeholder.hidden = showCoverArt || Boolean(titleArtUrl) || animated;
+  if (showCoverArt) {
+    byId('art-canvas').hidden = true;
+    byId('art-image').hidden = true;
+  } else if (animated) {
     byId('art-canvas').hidden = !titleLoopRaf;
     if (titleArtUrl) byId('art-image').hidden = true;
   }
@@ -1807,6 +1816,8 @@ byId('install-help-continue').onclick = goHome;
 byId('install-help-back').onclick = () => goHome();
 byId('rom-error-retry').onclick = () => openFilePicker();
 byId('cover-legal').onclick = openLegal;
+byId('cover-help').onclick = () => menu('rom-help');
+byId('rom-help-back').onclick = () => menu('cover');
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
 byId('legal-back').onclick = () => menu(legalReturn);

@@ -208,6 +208,7 @@ html::before {
 #art-canvas { display: block; width: min(100%, 380px, 44dvh); height: auto; image-rendering: pixelated; background: #000; }
 #art-canvas[hidden] { display: none; }
 #art-image { display: block; width: min(100%, 380px, 44dvh); height: auto; image-rendering: pixelated; }
+#cover-art { display: block; width: min(100%, 300px); height: auto; image-rendering: pixelated; }
 #art-placeholder { position: relative; display: block; width: min(100%, 268px); aspect-ratio: 192 / 120; }
 #art-placeholder .cover-cell {
   position: absolute; width: 11%; aspect-ratio: 1; border: 2px solid #000;
