@@ -163,8 +163,11 @@ html::before {
 #live-high b { display: block; font-size: 1.45em; color: #fff; }
 @media (orientation: landscape) {
   #live-high {
-    left: 50%; top: calc(var(--ui-safe-top, 0px) + 4px); width: min(60%, 320px);
-    transform: translateX(-50%);
+    left: calc(var(--device-safe-left, 0px) + 8px);
+    top: calc(var(--ui-safe-top, 0px) + 2px);
+    width: min(42%, 260px);
+    transform: none;
+    text-align: left;
   }
 }
 .records-high { margin: 0 0 2px; color: var(--gold); font: 700 clamp(11px, 3vw, 13px)/1.2 var(--game-font); text-transform: uppercase; }
