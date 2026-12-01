@@ -678,3 +678,9 @@ h1 + .hint { margin-top: -2px; }
   text-transform: uppercase;
   text-align: center;
 }
+
+/* «О проекте»: вступление о проекте. */
+.legal-intro {
+  color: var(--ice);
+  font-weight: 700;
+}
