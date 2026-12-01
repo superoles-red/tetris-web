@@ -361,7 +361,7 @@ export const translations = {
     loading: 'LOADING…',
     fastForward: 'SKIP TO RECORDS',
     highScore: 'HIGH SCORE',
-    modeSolo: 'SINGLE',
+    modeSolo: 'ОДИН',
     modeVs: 'VS COMPUTER',
     modeWith: 'WITH COMPUTER',
     loading: 'ЗАГРУЗКА…',
@@ -399,7 +399,7 @@ export const translations = {
     // Setup / pause
     setupTitle: 'НОВАЯ ИГРА',
     opponent: 'РЕЖИМ',
-    opponentSolo: 'SINGLE',
+    opponentSolo: 'ОДИН',
     opponentVs: 'ПРОТИВ КОМПЬЮТЕРА',
     opponentWith: 'С КОМПЬЮТЕРОМ',
     start: 'СТАРТ',
