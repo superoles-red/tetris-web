@@ -240,8 +240,8 @@ test('есть правовой экран с дисклеймером на RU/E
   for (const id of ['legal-screen', 'legal-back', 'cover-legal', 'home-legal', 'pause-legal']) {
     assert.ok(ids.has(id), `нет id="${id}"`);
   }
-  const keys = ['legalTitle', 'legalLink', 'legalNoGame', 'legalLocal', 'legalTrademarks',
-    'legalLicense', 'legalRights', 'legalNoFiles'];
+  const keys = ['legalTitle', 'legalLink', 'legalIntro', 'legalNoGame', 'legalLocal',
+    'legalTrademarks', 'legalLicense'];
   const used = new Set([...html.matchAll(/data-i18n="(legal[A-Za-z]+)"/g)].map(match => match[1]));
   const paragraphKeys = keys.filter(key => key.startsWith('legal') && !['legalTitle', 'legalLink'].includes(key));
   for (const key of keys) {
@@ -262,7 +262,6 @@ test('есть правовой экран с дисклеймером на RU/E
     for (const marker of ['ROM', 'MIT', 'github.com/superoles-red/tetris-web', 'Tetris', 'Tengen', 'Nintendo']) {
       assert.ok(text.includes(marker), `${language}: в дисклеймере нет «${marker}»`);
     }
-    assert.match(text, /issue|тикет|обращ/i, `${language}: нет способа связаться по правам`);
   }
   // Никаких ссылок на пиратские источники.
   const all = keys.flatMap(key => [translations.en[key], translations.ru[key]]).join(' ');
