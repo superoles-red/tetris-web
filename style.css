@@ -837,3 +837,29 @@ h1 + .hint { margin-top: -2px; }
   #settings-footer { font-size: 12px; }
 }
 #update-check { white-space: nowrap; }
+
+
+/* Смена языка на экране установки: маленький переключатель в углу. */
+.install-language {
+  position: fixed;
+  top: calc(var(--device-safe-top, 0px) + 8px);
+  right: calc(var(--device-safe-right, 0px) + 8px);
+  z-index: 12;
+  display: flex;
+  border: 2px solid var(--sky);
+  background: #000;
+}
+.install-language button {
+  min-width: 38px; min-height: 28px;
+  padding: 2px 6px;
+  border: 0; background: transparent;
+  color: var(--ice);
+  font: 700 clamp(9px, 2.6vw, 11px)/1 var(--game-font);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.install-language button + button { border-left: 2px solid var(--sky); }
+.install-language button[aria-pressed="true"] {
+  background: var(--gold); color: #000;
+}
+.install-language button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
