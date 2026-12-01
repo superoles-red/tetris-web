@@ -129,17 +129,10 @@
   }
   .pad > .down {
     top: auto;
-    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-size) + 130px);
+    bottom: calc(var(--device-safe-bottom, 0px) + var(--key-size) + 112px);
     width: var(--down-width, calc(var(--key-height) * 1.25));
     right: var(--down-right, calc(var(--device-safe-right, 0px) + var(--edge)));
     height: calc(var(--key-size) * 2.4);
-  }
-  /* В WITH COMPUTER правой колонки нет — кнопка «вниз» у края, чтобы не
-     перекрывать общий колодец. */
-  #game[data-opponent="with"] .pad > .down {
-    right: calc(var(--device-safe-right, 0px) + var(--edge));
-    width: var(--down-width, 56px);
-    height: 92px;
   }
   .pad { --pause-size: clamp(44px, 11.9vw, 52px); }
   .pad .utility {

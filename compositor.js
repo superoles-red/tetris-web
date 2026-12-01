@@ -627,12 +627,11 @@ export class Compositor {
       this.game.style.setProperty('--high-left', wellGeom.left + 'px');
       this.game.style.setProperty('--high-width', wellGeom.width + 'px');
       this.game.style.setProperty('--high-top', Math.max(2, wellGeom.top - 32) + 'px');
-      if (!this.shared) {
-        // Кнопка «вниз» — от правого края колодца до края экрана, с зазором 8 px.
-        const gap = Math.max(64, w - (wellGeom.left + wellGeom.width));
-        this.game.style.setProperty('--down-width', Math.max(56, Math.round(gap - 16)) + 'px');
-        this.game.style.setProperty('--down-right', '8px');
-      }
+      // Кнопка «вниз» — от правого края колодца до края экрана, с зазором 8 px
+      // (в WITH общий колодец шире, поэтому ширина тоже динамическая).
+      const gap = Math.max(64, w - (wellGeom.left + wellGeom.width));
+      this.game.style.setProperty('--down-width', Math.max(56, Math.round(gap - 16)) + 'px');
+      this.game.style.setProperty('--down-right', '8px');
     }
 
     // Колодец врага — в правом верхнем углу колонки, тонкая рамка.
