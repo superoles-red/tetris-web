@@ -31,6 +31,7 @@ bindPhoneInsets();
 
 const byId = (id) => document.getElementById(id);
 let updateReloadTimer = 0;
+let updateToastTimer = 0;
 const runMode = () => (settings.opponent === 'vs' || settings.opponent === 'with' ? settings.opponent : 'solo');
 function modeHighScore() {
   if (!rom) return 0;
@@ -449,6 +450,39 @@ function renderSettingsInstall() {
   container.append(button);
 }
 
+function positionBottomLinks() {
+  const inGame = view === 'game';
+  const home = view === 'home';
+  const check = byId('update-check');
+  if (check) check.hidden = inGame;
+  const support = byId('support-link');
+  if (support) support.hidden = !home;
+  document.documentElement.classList.toggle('home-bottom-links', home);
+  const settingsFooter = byId('settings-footer');
+  if (settingsFooter && !settingsFooter.hidden) settingsFooter.classList.add('above-update-check');
+}
+
+function showUpdateToast(message, sticky = false) {
+  const toast = byId('update-toast');
+  if (!toast) return;
+  toast.hidden = false;
+  toast.textContent = message;
+  clearTimeout(updateToastTimer);
+  if (!sticky) updateToastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+}
+
+async function checkUpdatesNow() {
+  const button = byId('update-check');
+  if (!button || !installer) return;
+  button.disabled = true;
+  showUpdateToast(t.updateChecking, true);
+  const result = await installer.checkUpdates();
+  button.disabled = false;
+  if (result === 'found') showUpdateToast(t.updateFound);
+  else if (result === 'none') showUpdateToast(t.updateLatest);
+  else showUpdateToast(t.updateCheckFailed);
+}
+
 function renderUpdateBanner() {
   const banner = byId('update-banner');
   if (!banner) return;
@@ -468,11 +502,14 @@ function renderInstallStatus() {
   if (view === 'cover') renderCard();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
+  positionBottomLinks();
   if (view === 'install-help') renderInstallHelp();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
+  positionBottomLinks();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
+  positionBottomLinks();
   if (view === 'settings') renderSettingsInstall();
   if (view === 'home') renderHome();
 }
@@ -573,8 +610,10 @@ function renderAll() {
   if (view === 'install-help') renderInstallHelp();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
+  positionBottomLinks();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
+  positionBottomLinks();
   if (view === 'records') renderRecords();
   if (view === 'settings') renderSettings();
 }
@@ -635,6 +674,7 @@ function menu(name, { focus = true } = {}) {
   if (name === 'pause') renderPause();
   syncMenuMusic();
   renderUpdateBanner();
+  positionBottomLinks();
   if (name === 'home') startTitleAnimation();
   else stopTitleAnimation();
   updateFastForward();
@@ -2001,6 +2041,7 @@ byId('play').onclick = () => {
 };
 byId('continue-run').onclick = () => confirmRun('continue');
 byId('records').onclick = () => { recordsAfterGame = false; menu('records'); };
+byId('update-check').onclick = () => { void checkUpdatesNow(); };
 byId('home-save-record').onclick = () => {
   if (!pendingVsRecord) return;
   pendingRecord = { ...pendingVsRecord, name: '' };
