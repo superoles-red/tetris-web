@@ -136,6 +136,7 @@ let topFilledFrames = 0;
 let playerMissingFrames = 0;
 let lastVsResult = null;
 let pendingVsRecord = null;
+let vsLostConfirmed = false;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -992,8 +993,14 @@ function onFrame(buffer, nes, present = true) {
     home();
     return;
   }
+  if (settings.opponent === 'vs' && (activeScene === 'gameover' || activeScene === 'dance' || activeScene === 'scores')) {
+    vsLostConfirmed = true;
+    const snapshot = currentRunResult();
+    if (snapshot.score > 0) lastVsResult = snapshot;
+  }
   if (settings.opponent === 'vs' && activeScene === 'play') {
     vsPlayerLost = playerToppedOut();
+    if (vsPlayerLost) vsLostConfirmed = true;
     if ((rawFrames % 20) === 0) {
       const snapshot = currentRunResult();
       if (snapshot.score > 0) lastVsResult = snapshot;
@@ -1119,7 +1126,7 @@ function enterRun(scene = 'play') {
   game.classList.remove('scores');
   activeScene = scene;
   runClockStart = performance.now();
-  if (scene === 'play') { lastVsResult = null; playerMissingFrames = 0; topFilledFrames = 0; }
+  if (scene === 'play') { lastVsResult = null; playerMissingFrames = 0; topFilledFrames = 0; vsLostConfirmed = false; }
   game.dataset.scene = scene;
   renderer.setGameMode?.(mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo');
   game.dataset.opponent = mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo';
@@ -1191,7 +1198,8 @@ function updateFastForward() {
   if (!button) return;
   // Показываем сразу после проигрыша игрока: музыка Game Over закончилась,
   // пошли танцоры победителя или сработал детект топ-аута.
-  const lost = activeScene === 'gameover' || activeScene === 'dance' || activeScene === 'scores' || vsPlayerLost;
+  const lost = vsLostConfirmed || activeScene === 'gameover' || activeScene === 'dance'
+    || activeScene === 'scores' || vsPlayerLost;
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs' && lost;
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
