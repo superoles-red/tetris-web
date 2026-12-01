@@ -134,6 +134,8 @@ let runClockStart = 0;
 let vsPlayerLost = false;
 let topFilledFrames = 0;
 let playerMissingFrames = 0;
+let lastVsResult = null;
+let pendingVsRecord = null;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -533,6 +535,8 @@ function renderHome() {
   play.disabled = !hasRom || engineState === 'loading' || engineState === 'error';
   const recordsButton = byId('records');
   recordsButton.hidden = mode !== MODE_FULL;
+  const saveRecord = byId('home-save-record');
+  saveRecord.hidden = mode !== MODE_FULL || settings.opponent !== 'vs' || !pendingVsRecord;
 
   const modeNote = byId('home-mode-note');
   modeNote.hidden = !hasRom || mode === MODE_FULL;
@@ -990,6 +994,10 @@ function onFrame(buffer, nes, present = true) {
   }
   if (settings.opponent === 'vs' && activeScene === 'play') {
     vsPlayerLost = playerToppedOut();
+    if ((rawFrames % 20) === 0) {
+      const snapshot = currentRunResult();
+      if (snapshot.score > 0) lastVsResult = snapshot;
+    }
   } else {
     vsPlayerLost = false;
     topFilledFrames = 0;
@@ -1111,6 +1119,7 @@ function enterRun(scene = 'play') {
   game.classList.remove('scores');
   activeScene = scene;
   runClockStart = performance.now();
+  if (scene === 'play') { lastVsResult = null; playerMissingFrames = 0; topFilledFrames = 0; }
   game.dataset.scene = scene;
   renderer.setGameMode?.(mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo');
   game.dataset.opponent = mode === MODE_FULL ? (settings.opponent ?? 'solo') : 'solo';
@@ -1163,7 +1172,7 @@ function playerToppedOut() {
       if (ppu.vramMem[0x2000 + row * 32 + col] !== 0) nearTop++;
     }
   }
-  if (nearTop >= 28) return true;
+  if (nearTop >= 10) return true;
   // Фигуры игрока (OAM 0–3): если их нет 3 секунды — игрок выбыл.
   let active = false;
   const oam = ppu.spriteMem;
@@ -1388,6 +1397,9 @@ function saveCurrentRun(exiting = false) {
 }
 
 async function finishCurrentRun() {
+  if (mode === MODE_FULL && settings.opponent === 'vs' && lastVsResult?.score > 0) {
+    pendingVsRecord = { ...lastVsResult };
+  }
   if (mode !== MODE_FULL || !runStore || !activeRun) return;
   const id = activeRun.id;
   activeRun = null;
@@ -1953,6 +1965,12 @@ byId('play').onclick = () => {
 };
 byId('continue-run').onclick = () => confirmRun('continue');
 byId('records').onclick = () => { recordsAfterGame = false; menu('records'); };
+byId('home-save-record').onclick = () => {
+  if (!pendingVsRecord) return;
+  pendingRecord = { ...pendingVsRecord, name: '' };
+  pendingVsRecord = null;
+  menu('record-edit');
+};
 byId('setup-back').onclick = () => menu('home');
 byId('start').onclick = () => { void beginFull(); };
 byId('resume').onclick = resume;
