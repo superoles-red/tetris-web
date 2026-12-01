@@ -334,7 +334,7 @@ function localize() {
     node.setAttribute('aria-label', t[BUTTON_LABELS[key]]);
     node.title = t[BUTTON_LABELS[key]] + ' · ' + shortcuts[key];
   }
-  for (const button of byId('language-switch').querySelectorAll('button')) {
+  for (const button of byId('install-language').querySelectorAll('button')) {
   button.addEventListener('click', () => {
     const code = button.dataset.language;
     if (code !== settings.language) applyLanguage(code);
@@ -406,21 +406,14 @@ function renderInstallSteps() {
   });
 }
 
-function renderLanguageSwitch() {
-  const switcher = byId('language-switch');
-  if (!switcher) return;
-  switcher.hidden = view !== 'cover' && view !== 'install-cover';
-  for (const button of switcher.querySelectorAll('button')) {
+function renderInstallCover() {
+  renderInstallSteps();
+  for (const button of byId('install-language').querySelectorAll('button')) {
     const code = button.dataset.language;
     button.setAttribute('aria-pressed', String(code === settings.language));
     button.setAttribute('aria-label', code === 'ru' ? t.langRussian : t.langEnglish);
     button.title = code === 'ru' ? t.langRussian : t.langEnglish;
   }
-}
-
-function renderInstallCover() {
-  renderInstallSteps();
-  renderLanguageSwitch();
   const android = /Android/i.test(navigator.userAgent);
   byId('install-ios-help').hidden = android;
   byId('install-android').hidden = !android;
@@ -524,7 +517,6 @@ function renderInstallStatus() {
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
   positionBottomLinks();
-  renderLanguageSwitch();
   if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
   positionBottomLinks();
@@ -627,7 +619,9 @@ function renderAll() {
   renderPause();
   if (view === 'install-help') renderInstallHelp();
   if (view === 'install-cover') renderInstallCover();
-  renderLanguageSwitch();
+  renderUpdateBanner();
+  positionBottomLinks();
+  if (view === 'install-cover') renderInstallCover();
   renderUpdateBanner();
   positionBottomLinks();
   if (view === 'records') renderRecords();
@@ -684,7 +678,6 @@ function menu(name, { focus = true } = {}) {
   if (name === 'home') renderHome();
   if (name === 'install-help') renderInstallHelp();
   if (name === 'install-cover') renderInstallCover();
-  renderLanguageSwitch();
   renderUpdateBanner();
   if (name === 'settings') renderSettings();
   if (name === 'records') renderRecords();
@@ -712,7 +705,6 @@ function showNotice(message) {
   byId('panel').className = 'panel dialog';
   byId('art').hidden = true;
   for (const id of Object.values(VIEW_ELEMENTS)) byId(id).hidden = true;
-  renderLanguageSwitch();
   notice.hidden = false;
   notice.textContent = message;
 }
@@ -1976,7 +1968,7 @@ byId('pause-settings').onclick = () => openSettings('pause');
 byId('settings-back').onclick = closeSettings;
 byId('settings-change-rom').onclick = () => confirmRun('change-rom');
 
-for (const button of byId('language-switch').querySelectorAll('button')) {
+for (const button of byId('install-language').querySelectorAll('button')) {
   button.addEventListener('click', () => {
     const code = button.dataset.language;
     if (code !== settings.language) applyLanguage(code);
