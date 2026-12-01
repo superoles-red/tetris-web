@@ -334,7 +334,13 @@ function localize() {
     node.setAttribute('aria-label', t[BUTTON_LABELS[key]]);
     node.title = t[BUTTON_LABELS[key]] + ' · ' + shortcuts[key];
   }
-  for (const button of byId('settings-languages').querySelectorAll('button')) {
+  for (const button of byId('install-language').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    const code = button.dataset.language;
+    if (code !== settings.language) applyLanguage(code);
+  });
+}
+for (const button of byId('settings-languages').querySelectorAll('button')) {
     const code = button.dataset.language;
     button.textContent = code === 'ru' ? 'РУС' : 'ENG';
     button.setAttribute('aria-label', code === 'ru' ? t.langRussian : t.langEnglish);
@@ -402,6 +408,12 @@ function renderInstallSteps() {
 
 function renderInstallCover() {
   renderInstallSteps();
+  for (const button of byId('install-language').querySelectorAll('button')) {
+    const code = button.dataset.language;
+    button.setAttribute('aria-pressed', String(code === settings.language));
+    button.setAttribute('aria-label', code === 'ru' ? t.langRussian : t.langEnglish);
+    button.title = code === 'ru' ? t.langRussian : t.langEnglish;
+  }
   const android = /Android/i.test(navigator.userAgent);
   byId('install-ios-help').hidden = android;
   byId('install-android').hidden = !android;
@@ -1956,6 +1968,12 @@ byId('pause-settings').onclick = () => openSettings('pause');
 byId('settings-back').onclick = closeSettings;
 byId('settings-change-rom').onclick = () => confirmRun('change-rom');
 
+for (const button of byId('install-language').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    const code = button.dataset.language;
+    if (code !== settings.language) applyLanguage(code);
+  });
+}
 for (const button of byId('settings-languages').querySelectorAll('button')) {
   button.onclick = () => {
     if (button.dataset.language !== settings.language) applyLanguage(button.dataset.language);
