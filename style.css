@@ -165,11 +165,14 @@ html::before {
 #live-high b { display: block; font-size: 1.45em; color: #fff; }
 @media (orientation: landscape) {
   #live-high {
-    left: calc(var(--device-safe-left, 0px) + 8px);
-    top: calc(var(--ui-safe-top, 0px) + 2px);
-    width: min(42%, 260px);
+    left: var(--high-left, calc(var(--device-safe-left, 0px) + 8px));
+    top: var(--high-top, calc(var(--ui-safe-top, 0px) + 2px));
+    width: var(--high-width, min(42%, 260px));
+    max-width: 22%;
     transform: none;
     text-align: left;
+    font-size: clamp(9px, 2.3vw, 11px);
+    overflow-wrap: anywhere;
   }
 }
 .records-high { margin: 0 0 2px; color: var(--gold); font: 700 clamp(11px, 3vw, 13px)/1.2 var(--game-font); text-transform: uppercase; }
