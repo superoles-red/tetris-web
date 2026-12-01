@@ -131,6 +131,8 @@ let confirmReturn = 'home';
 // Какой полный режим запускали последним (для чистого старта при смене режима).
 let lastFullOpponent = null;
 let runClockStart = 0;
+let vsPlayerLost = false;
+let playerIdleFrames = 0;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -985,11 +987,19 @@ function onFrame(buffer, nes, present = true) {
     home();
     return;
   }
+  if (settings.opponent === 'vs' && activeScene === 'play') {
+    vsPlayerLost = playerToppedOut();
+  } else {
+    vsPlayerLost = false;
+    playerIdleFrames = 0;
+  }
+  const vsTimedLapse = settings.opponent === 'vs' && activeScene === 'play'
+    && runClockStart > 0 && performance.now() - runClockStart > 45000;
   if ((rawFrames++ % 20) === 0) {
     updateFastForward();
     updateLiveHigh();
     const vsLost = settings.opponent === 'vs'
-      && (activeScene === 'gameover' || activeScene === 'dance' || playerToppedOut());
+      && (activeScene === 'gameover' || activeScene === 'dance' || vsPlayerLost || vsTimedLapse);
     engine?.setSpeed(vsLost ? 50 : 1);
   }
   const canAdvance = scene === 'gameover' && gameOverReady(nes);
@@ -1135,8 +1145,8 @@ function currentRunResult() {
 }
 
 function playerToppedOut() {
-  // Эвристика для VS: верхняя часть колодца игрока заполнена почти до края —
-  // игрок фактически выбыл, компьютер доигрывает партию.
+  // Проигрыш игрока в VS: верх колодца заполнен или его фигура давно не
+  // появляется в OAM (пока игра доигрывает за компьютер).
   const ppu = engine?.nes?.ppu;
   if (!ppu?.vramMem) return false;
   let filled = 0;
@@ -1145,7 +1155,17 @@ function playerToppedOut() {
       if (ppu.vramMem[0x2000 + row * 32 + col] !== 0) filled++;
     }
   }
-  return filled >= 24;
+  if (filled >= 20) return true;
+  let active = false;
+  const oam = ppu.spriteMem;
+  if (oam) {
+    for (let i = 0; i < 4; i++) {
+      const y = oam[i * 4];
+      if (y > 0 && y < 230) { active = true; break; }
+    }
+  }
+  playerIdleFrames = active ? 0 : playerIdleFrames + 1;
+  return playerIdleFrames > 45;
 }
 
 function updateFastForward() {
@@ -1153,8 +1173,9 @@ function updateFastForward() {
   if (!button) return;
   // Показываем сразу после проигрыша игрока: музыка Game Over закончилась,
   // пошли танцоры победителя или сработал детект топ-аута.
-  const lost = activeScene === 'gameover' || activeScene === 'dance'
-    || (activeScene === 'play' && playerToppedOut());
+  const timedLapse = activeScene === 'play' && runClockStart > 0
+    && performance.now() - runClockStart > 45000;
+  const lost = activeScene === 'gameover' || activeScene === 'dance' || vsPlayerLost || timedLapse;
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs' && lost;
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
@@ -1925,7 +1946,7 @@ byId('play').onclick = () => {
 };
 byId('continue-run').onclick = () => confirmRun('continue');
 byId('records').onclick = () => { recordsAfterGame = false; menu('records'); };
-byId('setup-back').onclick = home;
+byId('setup-back').onclick = () => menu('home');
 byId('start').onclick = () => { void beginFull(); };
 byId('resume').onclick = resume;
 byId('restart').onclick = () => confirmRun('restart');
