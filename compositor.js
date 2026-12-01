@@ -693,11 +693,13 @@ export class Compositor {
       const rightW = Math.max(20, Math.min(side, w - PAUSE_CORNER - rightX));
       this.sideHUD(rightX, top, rightW, Math.max(48, bottom - top), ['next', 'next2'], true);
       if (this.game) {
-        const highLeft = (this.safeLeft || 0) + pad;
-        const highWidth = Math.max(30, (left - gap - side) - gap - highLeft);
-        this.game.style.setProperty('--high-left', highLeft + 'px');
-        this.game.style.setProperty('--high-width', highWidth + 'px');
-        this.game.style.setProperty('--high-top', top + 'px');
+        // Левая полоса: отступ от края = safe-area + зазор.
+        const edge = pad + 8;
+        const panelX = left - gap - side;
+        const highWidth = Math.max(30, panelX - gap - edge - 4);
+        this.game.style.setProperty('--high-left', `calc(var(--device-safe-left, 0px) + ${edge}px)`);
+        this.game.style.setProperty('--high-width', `max(30px, calc(${highWidth}px - var(--device-safe-left, 0px)))`);
+        this.game.style.setProperty('--high-top', `calc(var(--ui-safe-top, 0px) + ${top}px)`);
       }
       return;
     }
@@ -718,11 +720,12 @@ export class Compositor {
     const rightBottom = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
     const leftX = Math.max(left - gap - side, (this.safeLeft || 0) + pad);
     if (this.game) {
-      const highLeft = (this.safeLeft || 0) + pad;
-      const highWidth = Math.max(30, leftX - gap - highLeft);
-      this.game.style.setProperty('--high-left', highLeft + 'px');
-      this.game.style.setProperty('--high-width', highWidth + 'px');
-      this.game.style.setProperty('--high-top', y + 'px');
+      // Левая полоса: отступ от края = safe-area + зазор.
+      const edge = pad + 8;
+      const highWidth = Math.max(30, leftX - gap - edge - 4);
+      this.game.style.setProperty('--high-left', `calc(var(--device-safe-left, 0px) + ${edge}px)`);
+      this.game.style.setProperty('--high-width', `max(30px, calc(${highWidth}px - var(--device-safe-left, 0px)))`);
+      this.game.style.setProperty('--high-top', `calc(var(--ui-safe-top, 0px) + ${y}px)`);
     }
     const leftHeight = Math.max(48, bottom - y);
     const rightHeight = Math.max(48, rightBottom - rightY);
