@@ -454,7 +454,7 @@ function gameDisplayName() {
 
 function renderCard() {
   const hasRom = Boolean(rom);
-  const coverTitle = settings.language === 'ru' ? 'ТЕТРИС · TENGEN · ДЕНДИ' : 'TETRIS · TENGEN · DENDY';
+  const coverTitle = settings.language === 'ru' ? 'ТЕТРИС · TENGEN · ДЕНДИ' : 'TETRIS · TENGEN · NES';
   byId('game-title').textContent = coverTitle;
   const subtitle = byId('game-subtitle');
   if (subtitle) { subtitle.textContent = ''; subtitle.hidden = true; }
