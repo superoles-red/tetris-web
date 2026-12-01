@@ -133,6 +133,7 @@ let lastFullOpponent = null;
 let runClockStart = 0;
 let vsPlayerLost = false;
 let topFilledFrames = 0;
+let playerMissingFrames = 0;
 let suppressMenuMusic = false;
 let runStore = null;
 let activeRun = null;
@@ -992,13 +993,12 @@ function onFrame(buffer, nes, present = true) {
   } else {
     vsPlayerLost = false;
     topFilledFrames = 0;
+    playerMissingFrames = 0;
   }
   if ((rawFrames++ % 20) === 0) {
     updateFastForward();
     updateLiveHigh();
-    const vsLost = settings.opponent === 'vs'
-      && (activeScene === 'gameover' || activeScene === 'dance' || vsPlayerLost);
-    engine?.setSpeed(vsLost ? 50 : 1);
+    engine?.setSpeed(1);
   }
   const canAdvance = scene === 'gameover' && gameOverReady(nes);
   if (gameOverNext.hidden === canAdvance) gameOverNext.hidden = !canAdvance;
@@ -1143,19 +1143,30 @@ function currentRunResult() {
 }
 
 function playerToppedOut() {
-  // Проигрыш игрока в VS: верхние два ряда его колодца плотно заполнены
-  // и это держится ~1.5 секунды (без ложных срабатываний в начале партии).
+  // Проигрыш игрока в VS. Никакого ускорения — только сигнал, что пора
+  // показать кнопку «Записать рекорд»: верх колодца заполнен или фигура
+  // игрока давно не появляется (компьютер доигрывает).
   const ppu = engine?.nes?.ppu;
-  if (!ppu?.vramMem) { topFilledFrames = 0; return false; }
+  if (!ppu?.vramMem) { topFilledFrames = 0; playerMissingFrames = 0; return false; }
   let filled = 0;
   for (let row = 6; row <= 7; row++) {
     for (let col = 2; col <= 11; col++) {
       if (ppu.vramMem[0x2000 + row * 32 + col] !== 0) filled++;
     }
   }
-  const topFilled = filled >= 10;
-  topFilledFrames = topFilled ? topFilledFrames + 1 : 0;
-  return topFilledFrames >= 90;
+  topFilledFrames = filled >= 8 ? topFilledFrames + 1 : 0;
+  if (topFilledFrames >= 30) return true;
+  // Фигуры игрока (OAM 0–3): если их нет 3 секунды — игрок выбыл.
+  let active = false;
+  const oam = ppu.spriteMem;
+  if (oam) {
+    for (let i = 0; i < 4; i++) {
+      const y = oam[i * 4];
+      if (y > 0 && y < 230) { active = true; break; }
+    }
+  }
+  playerMissingFrames = active ? 0 : playerMissingFrames + 1;
+  return playerMissingFrames >= 180;
 }
 
 function updateFastForward() {
@@ -1163,7 +1174,7 @@ function updateFastForward() {
   if (!button) return;
   // Показываем сразу после проигрыша игрока: музыка Game Over закончилась,
   // пошли танцоры победителя или сработал детект топ-аута.
-  const lost = activeScene === 'gameover' || activeScene === 'dance' || vsPlayerLost;
+  const lost = activeScene === 'gameover' || activeScene === 'dance' || activeScene === 'scores' || vsPlayerLost;
   const show = view === 'game' && mode === MODE_FULL && settings.opponent === 'vs' && lost;
   button.hidden = !show;
   button.textContent = t.fastForward ?? 'SKIP';
