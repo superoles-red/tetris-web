@@ -111,7 +111,7 @@ html::before {
   width: min(calc(100% - 32px), 386px); left: 50%; transform: translateX(-50%);
 }
 #game-over-next {
-  position: absolute; z-index: 2; bottom: 6px; left: 50%; transform: translateX(-50%);
+  position: absolute; z-index: 2; bottom: calc(var(--device-safe-bottom, 0px) + 12px); left: 50%; transform: translateX(-50%);
   width: min(calc(100% - 28px), 320px); min-height: 44px;
 }
 #after-game { width: 100%; min-height: clamp(58px, 8dvh, 74px); font-size: clamp(18px, 4.5vw, 24px); }
@@ -138,7 +138,14 @@ html::before {
     border-width: 12px; border-image-width: 12px;
   }
   #overlay[data-menu="settings"] h1 { font-size: 14px; margin: 0; }
-  #overlay[data-menu="settings"] .action { min-height: 28px; font-size: 11px; }
+  /* Важные кнопки всегда одного удобного размера. */
+  .panel .action, #fast-forward { min-height: 38px; font-size: 13px; }
+  .panel.dialog { max-height: calc(100dvh - 8px); padding: 4px 10px; gap: 4px; border-width: 12px; border-image-width: 12px; }
+  .panel.dialog h1 { font-size: 14px; margin: 0; }
+  .panel.dialog .hint, .panel.dialog .note { font-size: 10px; line-height: 1.25; }
+  #saved-thumbnail { width: 64px; }
+  .saved-preview { flex-direction: row; gap: 6px; }
+  #saved-level { font-size: 10px; }
   #overlay[data-menu="settings"] .choice-row { min-height: 26px; }
   #overlay[data-menu="settings"] .choice-value { font-size: 13px; }
   #overlay[data-menu="settings"] .choice-label { font-size: 8px; }
@@ -154,6 +161,12 @@ html::before {
   text-align: center; white-space: pre-line;
 }
 #live-high b { display: block; font-size: 1.45em; color: #fff; }
+@media (orientation: landscape) {
+  #live-high {
+    left: 50%; top: calc(var(--ui-safe-top, 0px) + 4px); width: min(60%, 320px);
+    transform: translateX(-50%);
+  }
+}
 .records-high { margin: 0 0 2px; color: var(--gold); font: 700 clamp(11px, 3vw, 13px)/1.2 var(--game-font); text-transform: uppercase; }
 .record-mode { display: block; margin-top: 1px; color: var(--stone); font-size: 8px; line-height: 1; text-transform: uppercase; }
 #overlay.in-game { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
@@ -411,7 +424,7 @@ h1 + .hint { margin-top: -2px; }
 #overlay[data-menu="home"] #panel { border-color: transparent; border-image: none; background: transparent; }
 
 #fast-forward {
-  position: absolute; z-index: 4;
+  position: fixed; z-index: 6;
   left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(78%, 300px); min-height: 52px; padding: 10px 14px;
   font-size: clamp(13px, 3.6vw, 16px); line-height: 1.2; white-space: normal;
@@ -441,4 +454,33 @@ h1 + .hint { margin-top: -2px; }
   /* Рамка — от края до края, а кнопкам оставляем небольшие поля. */
   #overlay[data-menu="home"] .menu { width: calc(100% - 16px); }
   #overlay[data-menu="home"] #home-legal { margin-left: 8px; margin-right: 8px; }
+}
+
+/* Горизонталь: важные окна обязаны влезать в экран без прокрутки,
+   кнопки — одного удобного размера. */
+@media (orientation: landscape) {
+  .panel.dialog {
+    max-height: calc(100dvh - 10px);
+    overflow: auto;
+    padding: 4px 10px;
+    border-width: 12px;
+    border-image-width: 12px;
+    gap: 4px;
+  }
+  .panel.dialog h1 { font-size: 14px; margin: 0; }
+  .panel.dialog .hint, .panel.dialog .note, .panel.dialog #confirm-note { font-size: 9px; line-height: 1.2; margin: 0; }
+  .panel.dialog .action, .panel .action { min-height: 36px; font-size: 12px; }
+  .panel.dialog .saved-preview { flex-direction: row; gap: 6px; align-items: center; }
+  .panel.dialog #saved-thumbnail { width: auto !important; height: 64px !important; }
+  .panel.dialog #saved-level { font-size: 10px; }
+  .panel.dialog .confirm-actions { gap: 6px; }
+}
+
+@media (orientation: landscape) {
+  /* Настройки: back — обычная крупная кнопка, окно всё ещё влезает. */
+  #overlay[data-menu="settings"] #panel { padding: 2px 8px; gap: 2px; border-width: 10px; border-image-width: 10px; }
+  #overlay[data-menu="settings"] .action { min-height: 36px; font-size: 12px; }
+  #overlay[data-menu="settings"] .choice-row { min-height: 24px; }
+  #overlay[data-menu="settings"] h1 { font-size: 13px; }
+  #overlay[data-menu="settings"] .language-choice button { min-height: 26px; font-size: 11px; }
 }

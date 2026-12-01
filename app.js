@@ -40,8 +40,11 @@ function updateLiveHigh() {
   const el = byId('live-high');
   if (!el) return;
   const portrait = window.matchMedia('(orientation: portrait)').matches;
-  const visible = mode === MODE_FULL && view === 'game' && portrait && Boolean(rom) &&
-    ['solo', 'vs', 'with'].includes(runMode());
+  // В портрете — всегда; в ландшафте solo-панель есть в кадре, а для VS/WITH
+  // своего хайскора в кадре нет — рисуем оверлеем.
+  const visible = mode === MODE_FULL && view === 'game' && Boolean(rom) &&
+    ['solo', 'vs', 'with'].includes(runMode()) &&
+    (portrait || runMode() !== 'solo');
   el.hidden = !visible;
   if (visible) el.textContent = `${t.highScore}\n${modeHighScore()}`;
 }
