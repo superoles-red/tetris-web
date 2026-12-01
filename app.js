@@ -313,6 +313,7 @@ function localize() {
     if (typeof t[key] === 'string') node.textContent = t[key];
   }
   byId('machine').setAttribute('aria-label', t.ariaMachine);
+  if (typeof renderInstallSteps === 'function') renderInstallSteps();
   game.setAttribute('aria-label', t.ariaGame);
   overlay.setAttribute('aria-label', t.ariaOverlay);
   byId('picture').setAttribute('aria-label', t.ariaField);
@@ -374,7 +375,25 @@ function storageRefusal(error) {
 }
 
 // --- установка -------------------------------------------------------------
+const INSTALL_STEP_ICONS = {
+  safari: '<svg viewBox="0 0 24 24" class="step-icon" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1b8ff0"/><circle cx="12" cy="12" r="7.6" fill="#eaf7ff"/><path d="M15.9 7.4l-3.1 5.6-5.6 3.1 3.1-5.6z" fill="#ff3b30"/></svg>',
+  chrome: '<svg viewBox="0 0 24 24" class="step-icon" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 2a10 10 0 019.6 7.3H12z" fill="#ea4335"/><path d="M21.6 9.3A10 10 0 0112 22v-9.7z" fill="#34a853"/><path d="M12 22A10 10 0 012.4 9.3H12z" fill="#fbbc05"/><circle cx="12" cy="12" r="3.8" fill="#4285f4"/></svg>',
+  share: '<svg viewBox="0 0 24 24" class="step-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8.5 6.5L12 3l3.5 3.5"/><path d="M6 11v8h12v-8"/></svg>',
+  home: '<svg viewBox="0 0 24 24" class="step-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'
+};
+
+function renderInstallSteps() {
+  const steps = [t.installStep1, t.installStep2, t.installStep3, t.installStep4];
+  steps.forEach((text, index) => {
+    const node = byId(`install-step-${index + 1}`);
+    if (!node) return;
+    node.innerHTML = String(text ?? '').replace(/\{(safari|chrome|share|home)\}/g,
+      (match, name) => INSTALL_STEP_ICONS[name] ? INSTALL_STEP_ICONS[name] : '');
+  });
+}
+
 function renderInstallCover() {
+  renderInstallSteps();
   const android = /Android/i.test(navigator.userAgent);
   byId('install-ios-help').hidden = android;
   byId('install-android').hidden = !android;

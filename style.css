@@ -585,3 +585,12 @@ h1 + .hint { margin-top: -2px; }
 
 .step-body { display: block; }
 .step-body .step-icons { display: inline-flex; margin-left: 6px; }
+
+/* Иконки шагов — сразу после соответствующего слова/фразы. */
+.step-icon {
+  display: inline-block;
+  width: 20px; height: 20px;
+  margin: 0 2px 0 4px;
+  vertical-align: -4px;
+}
+.step-body .step-icon { margin: 0 2px 0 4px; }
