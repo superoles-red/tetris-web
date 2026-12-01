@@ -499,7 +499,7 @@ export class Compositor {
     const slots = keys.map(key => key === 'next' || key === 'next2' || key === 'stats' ? 38 : 25);
     const slotTotal = slots.reduce((a, b) => a + b, 0);
     const gaps = keys.length - 1;
-    const scale = Math.min(width / 50, height / (slotTotal + 6 * gaps), 2);
+    const scale = Math.min(width / 50, height / (slotTotal + 6 * gaps), 2.6);
     const gap = gaps ? Math.min((framed ? 12 : 24) * scale, (height - slotTotal * scale) / gaps) : 0;
     const total = slotTotal * scale + gap * gaps;
     let y = top + (framed ? 0 : Math.max(0, (height - total) / 2));
@@ -558,8 +558,9 @@ export class Compositor {
 
   portrait(w, h) {
     const pad = Math.max(4, Math.round(w * .012));
-    // Инфо-колонка: чуть уже, чтобы колодец стал немного шире.
-    let infoW = Math.max(92, Math.min(112, Math.round(w * .25)));
+    // Инфо-колонка: на телефонах узкая, на планшетах шире, чтобы текст был
+    // читаемым и не терялся на большом экране.
+    let infoW = Math.round(Math.min(180, Math.max(88, w * .25)));
     let fieldW = w - infoW;
     // Свежие метрики: safe-area из зонда, резерв — по нижнему ряду.
     const gameRect = this.game.getBoundingClientRect();
@@ -611,7 +612,8 @@ export class Compositor {
     const colX = w - infoW + pad;
     const colW = infoW - 2 * pad;
     const centerX = colX + colW / 2;
-    const fitScale = (heightLeft) => Math.min(1.35, colW / 46, Math.max(.8, heightLeft / 120));
+    const textCap = w >= 600 ? 2.2 : 1.45;
+    const fitScale = (heightLeft) => Math.min(textCap, colW / 46, Math.max(.8, heightLeft / 120));
     let scale = fitScale(fieldBottom - (wellGeom?.top ?? contentTop) - 4 * (18 + 8));
     // Пауза — прямо над линией верха колодца; блок информации — ниже неё.
     const wellTopLine = wellGeom?.top ?? contentTop;
@@ -665,9 +667,13 @@ export class Compositor {
     if (!this.opponent && !this.shared) {
       const statsTop = y + pad;
       const statsHeight = fieldBottom - statsTop - pad;
-      if (statsHeight > 50) {
-        const chartBottom = this.chart(centerX, statsTop, colW, statsHeight, Math.min(scale * 1.1, colW / 56));
-        infoBottom = Math.max(infoBottom, chartBottom ?? (statsTop + statsHeight));
+      // На коротких экранах не растягиваем график на всю высоту: иначе
+      // он съедает место для кнопки «вниз».
+      const chartHeight = Math.min(statsHeight, Math.max(40, Math.round(h * .2)));
+      if (chartHeight > 50) {
+        const statsHeight2 = chartHeight;
+        const chartBottom = this.chart(centerX, statsTop, colW, statsHeight2, Math.min(scale * 1.1, colW / 56));
+        infoBottom = Math.max(infoBottom, chartBottom ?? (statsTop + statsHeight2));
       }
     }
     this.infoBottom = infoBottom;
@@ -679,24 +685,34 @@ export class Compositor {
 
   landscapeGame(w, h) {
     const pad = Math.min(9, Math.max(3, h * .012));
+    // Резерв под кнопку «вниз» справа: панели не должны под неё заезжать.
+    const keyH = Math.min(72, Math.max(44, h * .13));
+    const downH = Math.min(96, Math.max(56, h * .20));
+    const downTop = h - keyH - 22 - downH;
+    const panelBottomLimit = downTop - 12;
+    // Полоса под HIGH SCORE слева (safe-area + зазор).
+    const highGutter = Math.min(92, Math.max(60, Math.round(w * .07)));
     if (this.shared) {
       const soloK = Math.min((h - 2 * pad) / WELL_H, (w - 2 * (58 + pad)) / WELL_W);
       const k = Math.min(soloK, (w - 2 * (58 + pad)) / 112);
       const fieldW = 112 * k, left = (w - fieldW) / 2;
       this.sharedWell(left, pad + Math.max(0, (h - 2 * pad - 192 * k) / 2), k);
       const gap = Math.min(38, Math.max(10, left * .09));
-      const side = Math.max(20, Math.min(180, left - gap - pad));
+      const sideMax = Math.min(260, Math.max(180, w * .17));
+      const side = Math.max(20, Math.min(sideMax, left - gap - pad - highGutter));
       const top = Math.min(38, Math.max(9, h * .05));
       const bottom = Math.min(h - 96, h * .72);
-      this.sideHUD(left - gap - side, top, side, Math.max(48, bottom - top), ['score', 'lines'], true);
+      const leftW = Math.max(20, Math.min(side, left - gap - pad - highGutter));
+      this.sideHUD(left - gap - leftW, top, leftW, Math.max(48, bottom - top), ['score', 'lines'], true);
       const rightX = left + fieldW + gap;
       const rightW = Math.max(20, Math.min(side, w - PAUSE_CORNER - rightX));
-      this.sideHUD(rightX, top, rightW, Math.max(48, bottom - top), ['next', 'next2'], true);
+      const rightBottom = Math.min(bottom, panelBottomLimit);
+      this.sideHUD(rightX, top, rightW, Math.max(48, rightBottom - top), ['next', 'next2'], true);
       if (this.game) {
         // Левая полоса: отступ от края = safe-area + зазор.
         const edge = pad + 8;
-        const panelX = left - gap - side;
-        const highWidth = Math.max(30, panelX - gap - edge - 4);
+        const panelX = left - gap - leftW;
+        const highWidth = Math.max(40, panelX - edge - 6);
         this.game.style.setProperty('--high-left', `calc(var(--device-safe-left, 0px) + ${edge}px)`);
         this.game.style.setProperty('--high-width', `max(30px, calc(${highWidth}px - var(--device-safe-left, 0px)))`);
         this.game.style.setProperty('--high-top', `calc(var(--ui-safe-top, 0px) + ${top}px)`);
@@ -708,7 +724,8 @@ export class Compositor {
     this.well(left, (h - WELL_H * k) / 2, k);
 
     const gap = Math.min(38, Math.max(10, left * .09));
-    const side = Math.max(20, Math.min(180, left - gap - pad));
+    const sideMax = Math.min(260, Math.max(180, w * .17));
+    const side = Math.max(20, Math.min(sideMax, left - gap - pad - highGutter));
     const rightX = left + fieldW + gap;
     const clearRight = w - (this.scene === 'dance' ? pad : PAUSE_CORNER) - rightX;
     const safeRightEdge = w - (this.safeRight || 0) - pad;
@@ -717,12 +734,13 @@ export class Compositor {
     const rightY = clearRight < 66 ? Math.max(PAUSE_CORNER + 2, y) : y;
     const bottom = Math.min(h - 96, h * .72);
     const nearDrop = rightX + rightW > w * .87 - 18;
-    const rightBottom = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
+    const rightBottomBase = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
+    const rightBottom = Math.min(rightBottomBase, panelBottomLimit);
     const leftX = Math.max(left - gap - side, (this.safeLeft || 0) + pad);
     if (this.game) {
       // Левая полоса: отступ от края = safe-area + зазор.
       const edge = pad + 8;
-      const highWidth = Math.max(30, leftX - gap - edge - 4);
+      const highWidth = Math.max(40, leftX - edge - 6);
       this.game.style.setProperty('--high-left', `calc(var(--device-safe-left, 0px) + ${edge}px)`);
       this.game.style.setProperty('--high-width', `max(30px, calc(${highWidth}px - var(--device-safe-left, 0px)))`);
       this.game.style.setProperty('--high-top', `calc(var(--ui-safe-top, 0px) + ${y}px)`);
@@ -736,7 +754,7 @@ export class Compositor {
       // левая информационная панель (а не у края экрана).
       const enemyAreaX = rightX;
       const enemyAreaW = Math.max(60, Math.min(side * 1.12, w - rightX - PAUSE_CORNER - 6));
-      const enemyAreaH = Math.max(120, leftHeight);
+      const enemyAreaH = Math.max(80, Math.min(leftHeight, panelBottomLimit - y));
       const unit = Math.min(enemyAreaW / WELL_W, enemyAreaH / WELL_H);
       const mw = WELL_W * unit, mh = WELL_H * unit;
       if (mw > 24 && mh > 48) {
