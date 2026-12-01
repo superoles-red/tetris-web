@@ -98,6 +98,7 @@ export class Engine {
     });
     this.tick = this.tick.bind(this);
     this.speed = 1;
+    this.userMuted = false;
   }
 
   /**
@@ -201,7 +202,12 @@ export class Engine {
     this.setRomLanguage(language);
   }
 
-  setSpeed(value) { this.speed = Math.max(1, Math.min(60, Math.round(value) || 1)); }
+  setSpeed(value) {
+    this.speed = Math.max(1, Math.min(60, Math.round(value) || 1));
+    // Во время ускорения не гоним звук в 50× (музыка «икает»): глушим его,
+    // пока скорость выше обычной; после возврата — восстанавливаем.
+    this.audio?.setMuted(this.userMuted || this.speed > 1);
+  }
 
   setPaused(value) {
     this.paused = Boolean(value);
@@ -339,7 +345,10 @@ export class Engine {
   stopPreview() { this.audio.pause(); }
   wakeAudio() { return this.audio.wake(); }
   setAudioPageActive(active) { this.audio.setPageActive(active); }
-  setMuted(value) { this.audio.setMuted(Boolean(value)); }
+  setMuted(value) {
+    this.userMuted = Boolean(value);
+    this.audio.setMuted(this.userMuted || this.speed > 1);
+  }
 
   // --- снапшоты --------------------------------------------------------------
   captureStart() {
