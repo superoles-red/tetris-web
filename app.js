@@ -1156,6 +1156,14 @@ function playerToppedOut() {
   }
   topFilledFrames = filled >= 8 ? topFilledFrames + 1 : 0;
   if (topFilledFrames >= 30) return true;
+  // Стек подошёл к верхней части поля — игрок фактически проиграл или вот-вот.
+  let nearTop = 0;
+  for (let row = 8; row <= 11; row++) {
+    for (let col = 2; col <= 11; col++) {
+      if (ppu.vramMem[0x2000 + row * 32 + col] !== 0) nearTop++;
+    }
+  }
+  if (nearTop >= 28) return true;
   // Фигуры игрока (OAM 0–3): если их нет 3 секунды — игрок выбыл.
   let active = false;
   const oam = ppu.spriteMem;
