@@ -761,3 +761,7 @@ h1 + .hint { margin-top: -2px; }
   text-transform: uppercase; letter-spacing: .04em;
 }
 #home-menu .support-link { white-space: nowrap; }
+
+/* В настройках: «Обновить игру» выше, «Другой файл» ниже, с отступом. */
+#update-check { bottom: calc(var(--device-safe-bottom, 0px) + 52px); }
+#settings-footer { bottom: calc(var(--device-safe-bottom, 0px) + 10px); }
