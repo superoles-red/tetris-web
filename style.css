@@ -126,9 +126,11 @@ html::before {
 #panel { flex: 0 0 auto; margin-block: auto; }
 #settings-footer {
   /* «Другой файл» не должен сдвигать окно настроек при центрировании. */
-  position: fixed; left: 0; right: 0;
-  bottom: calc(var(--device-safe-bottom, 0px) + 10px);
+  position: fixed; left: 50%; right: auto;
+  transform: translateX(-50%);
+  bottom: calc(var(--device-safe-bottom, 0px) + 48px);
   margin: 0; display: flex; justify-content: center;
+  width: max-content; max-width: calc(100% - 16px);
 }
 @media (orientation: landscape) {
   /* В горизонтали кнопка стоит под окном, а окно компактное, чтобы влезло. */
@@ -746,9 +748,9 @@ h1 + .hint { margin-top: -2px; }
   font: 700 clamp(10px, 2.8vw, 12px)/1.2 var(--game-font);
   letter-spacing: .08em; text-transform: uppercase;
 }
-html.home-bottom-links #update-check { bottom: calc(var(--device-safe-bottom, 0px) + 48px); }
+
 /* «Другой файл» в настройках — над кнопкой обновления. */
-#settings-footer { bottom: calc(var(--device-safe-bottom, 0px) + 48px); }
+
 #update-toast {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--device-safe-bottom, 0px) + 48px);

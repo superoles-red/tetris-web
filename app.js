@@ -451,15 +451,13 @@ function renderSettingsInstall() {
 }
 
 function positionBottomLinks() {
-  const inGame = view === 'game';
   const home = view === 'home';
+  const settingsFromHome = view === 'settings' && settingsReturn === 'home';
   const check = byId('update-check');
-  if (check) check.hidden = inGame;
+  // Кнопка обновления — только в настройках, открытых с главного экрана.
+  if (check) check.hidden = !settingsFromHome;
   const support = byId('support-link');
   if (support) support.hidden = !home;
-  document.documentElement.classList.toggle('home-bottom-links', home);
-  const settingsFooter = byId('settings-footer');
-  if (settingsFooter && !settingsFooter.hidden) settingsFooter.classList.add('above-update-check');
 }
 
 function showUpdateToast(message, sticky = false) {
