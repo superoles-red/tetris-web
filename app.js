@@ -1869,6 +1869,30 @@ byId('install-app').onclick = async () => {
   }
 };
 byId('rom-help-back').onclick = () => menu('cover');
+for (const button of document.querySelectorAll('.rom-query')) {
+  button.addEventListener('click', async () => {
+    const query = button.dataset.query ?? button.textContent ?? '';
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(query);
+      copied = true;
+    } catch { /* ниже fallback */ }
+    if (!copied) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = query;
+        area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.append(area);
+        area.select();
+        copied = document.execCommand('copy');
+        area.remove();
+      } catch { copied = false; }
+    }
+    button.classList.add('copied');
+    clearTimeout(button._copyTimer);
+    button._copyTimer = setTimeout(() => button.classList.remove('copied'), 1400);
+  });
+}
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
 byId('legal-back').onclick = () => menu(legalReturn);

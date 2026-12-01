@@ -110,9 +110,19 @@
 
         <div class="screen" id="rom-help" hidden>
           <h1 data-i18n="romHelpTitle"></h1>
-          <p class="hint" data-i18n="romHelpNoShip"></p>
-          <p class="hint" data-i18n="romHelpSearch"></p>
-          <p class="hint" data-i18n="romHelpLoad"></p>
+          <p class="rom-help-text" data-i18n="romHelpNoShip"></p>
+          <p class="rom-help-text rom-help-search-label" data-i18n="romHelpSearchLabel"></p>
+          <div class="rom-queries">
+            <button class="rom-query" type="button" data-query="Tetris (USA) (Tengen) (Unl).nes">
+              <span>Tetris (USA) (Tengen) (Unl).nes</span>
+              <small class="rom-copy-hint" data-i18n="romHelpCopied"></small>
+            </button>
+            <button class="rom-query" type="button" data-query="tetris tengen rom">
+              <span>tetris tengen rom</span>
+              <small class="rom-copy-hint" data-i18n="romHelpCopied"></small>
+            </button>
+          </div>
+          <p class="rom-help-text" data-i18n="romHelpLoad"></p>
           <button id="rom-help-back" class="action primary" type="button" data-i18n="back"></button>
         </div>
 

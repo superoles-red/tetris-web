@@ -216,7 +216,8 @@ export const translations = {
     romHelpLink: 'HOW TO FIND THE FILE?',
     romHelpTitle: 'WHERE TO GET THE GAME FILE',
     romHelpNoShip: 'We cannot ship the game file — the project would be blocked for copyright reasons. The shell contains no game data.',
-    romHelpSearch: 'Search the web for “Tetris (USA) (Tengen) (Unl).nes” or simply “tetris tengen rom”.',
+    romHelpSearchLabel: 'Search the web for:',
+    romHelpCopied: 'COPIED',
     romHelpLoad: 'Download the .nes file and add it here with the “Add game file” button — it stays on your device.',
 
     // Accessibility
@@ -453,7 +454,8 @@ export const translations = {
     romHelpLink: 'КАК НАЙТИ ФАЙЛ?',
     romHelpTitle: 'ГДЕ ВЗЯТЬ ФАЙЛ ИГРЫ',
     romHelpNoShip: 'Мы не можем поставлять файл игры — проект заблокируют за нарушение авторских прав. В оболочке нет игровых данных.',
-    romHelpSearch: 'Поищите в интернете «Tetris (USA) (Tengen) (Unl).nes» или просто «tetris tengen rom».',
+    romHelpSearchLabel: 'Поищите в интернете:',
+    romHelpCopied: 'СКОПИРОВАНО',
     romHelpLoad: 'Скачайте файл .nes и добавьте его сюда кнопкой «Добавить файл игры» — он останется только на вашем устройстве.',
 
     // Accessibility
