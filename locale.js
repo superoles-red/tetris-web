@@ -217,8 +217,9 @@ export const translations = {
     romHelpTitle: 'WHERE TO GET THE GAME FILE',
     romHelpNoShip: 'We cannot ship the game file — the project would be blocked for copyright reasons. The shell contains no game data.',
     romHelpSearchLabel: 'Search the web for:',
+    romHelpOr: 'OR',
     romHelpCopied: 'COPIED',
-    romHelpLoad: 'Download the .nes file and add it here with the “Add game file” button — it stays on your device.',
+    romHelpLoad: 'Download the .nes file (a .zip archive with the ROM works too) and add it here with the “Add game file” button — it stays on your device.',
 
     // Accessibility
     ariaMachine: 'Tengen Tetris',
@@ -455,8 +456,9 @@ export const translations = {
     romHelpTitle: 'ГДЕ ВЗЯТЬ ФАЙЛ ИГРЫ',
     romHelpNoShip: 'Мы не можем поставлять файл игры — проект заблокируют за нарушение авторских прав. В оболочке нет игровых данных.',
     romHelpSearchLabel: 'Поищите в интернете:',
+    romHelpOr: 'ИЛИ',
     romHelpCopied: 'СКОПИРОВАНО',
-    romHelpLoad: 'Скачайте файл .nes и добавьте его сюда кнопкой «Добавить файл игры» — он останется только на вашем устройстве.',
+    romHelpLoad: 'Скачайте файл .nes (можно архив .zip с игрой) и добавьте его сюда кнопкой «Добавить файл игры» — он останется только на вашем устройстве.',
 
     // Accessibility
     ariaMachine: 'Тетрис (Tengen)',
