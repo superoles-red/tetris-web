@@ -374,6 +374,17 @@ function storageRefusal(error) {
 }
 
 // --- установка -------------------------------------------------------------
+function renderInstallCover() {
+  const android = /Android/i.test(navigator.userAgent);
+  byId('install-ios-help').hidden = android;
+  byId('install-android').hidden = !android;
+  if (android) {
+    const available = Boolean(installer?.promptAvailable);
+    byId('install-app').hidden = !available;
+    byId('install-android-manual').hidden = available;
+  }
+}
+
 function renderInstallHelp() {
   const text = byId('install-help-text');
   const status = byId('install-help-status');
@@ -414,7 +425,10 @@ function renderSettingsInstall() {
 
 function renderInstallStatus() {
   if (view === 'cover') renderCard();
+  if (view === 'install-cover') renderInstallCover();
   if (view === 'install-help') renderInstallHelp();
+  if (view === 'install-cover') renderInstallCover();
+  if (view === 'install-cover') renderInstallCover();
   if (view === 'settings') renderSettingsInstall();
   if (view === 'home') renderHome();
 }
@@ -511,6 +525,8 @@ function renderAll() {
   renderRecordEditor();
   renderPause();
   if (view === 'install-help') renderInstallHelp();
+  if (view === 'install-cover') renderInstallCover();
+  if (view === 'install-cover') renderInstallCover();
   if (view === 'records') renderRecords();
   if (view === 'settings') renderSettings();
 }
@@ -564,6 +580,7 @@ function menu(name, { focus = true } = {}) {
   if (name === 'cover') renderCard();
   if (name === 'home') renderHome();
   if (name === 'install-help') renderInstallHelp();
+  if (name === 'install-cover') renderInstallCover();
   if (name === 'settings') renderSettings();
   if (name === 'records') renderRecords();
   if (name === 'pause') renderPause();
@@ -1823,6 +1840,15 @@ byId('rom-error-retry').onclick = () => openFilePicker();
 byId('cover-legal').onclick = openLegal;
 byId('cover-help').onclick = () => menu('rom-help');
 byId('install-cover-legal').onclick = openLegal;
+byId('install-app').onclick = async () => {
+  if (!installer) return;
+  const outcome = await installer.prompt();
+  renderInstallCover();
+  if (outcome === 'accepted' || outcome === 'installed') {
+    setInstallChoice('installed');
+    menu('cover');
+  }
+};
 byId('rom-help-back').onclick = () => menu('cover');
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
@@ -2076,10 +2102,12 @@ async function boot() {
   renderAll();
   updateSplash();
   if (!rom) hideSplash();
-  const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const iphone = /iPhone|iPad|iPod/i.test(ua);
+  const android = /Android/i.test(ua);
   const standalone = navigator.standalone === true
     || window.matchMedia?.('(display-mode: standalone)')?.matches === true;
-  if (iphone && !standalone) {
+  if ((iphone || android) && !standalone) {
     menu('install-cover');
     hideSplash();
     return;
