@@ -325,6 +325,7 @@ export class Compositor {
     const top = y + (bottomAlign ? height - barHeight - keyHeight : 0);
     if (bars) this.blit([168, graph[1], 56, bars], cx - 28 * zoom, top, 56 * zoom, barHeight);
     this.blit([168, 208, 56, 16], cx - 28 * zoom, top + barHeight, 56 * zoom, keyHeight);
+    return top + barHeight + keyHeight;
   }
 
   // Наш собственный бортик колодца: у нас нет вырезанной из игры рамки,
@@ -660,10 +661,19 @@ export class Compositor {
     if (!this.shared) metric('level');
     // Статистика выпавших фигур — под очками (в обычном режиме; для
     // мультирежимов пока не рисуем, чтобы не показывать чужие панели).
+    let infoBottom = y;
     if (!this.opponent && !this.shared) {
       const statsTop = y + pad;
       const statsHeight = fieldBottom - statsTop - pad;
-      if (statsHeight > 50) this.chart(centerX, statsTop, colW, statsHeight, Math.min(scale * 1.1, colW / 56));
+      if (statsHeight > 50) {
+        const chartBottom = this.chart(centerX, statsTop, colW, statsHeight, Math.min(scale * 1.1, colW / 56));
+        infoBottom = Math.max(infoBottom, chartBottom ?? (statsTop + statsHeight));
+      }
+    }
+    this.infoBottom = infoBottom;
+    if (this.game) {
+      // «Вниз» не должна наезжать на информационную колонку: переменная для CSS.
+      this.game.style.setProperty('--down-avoid-top', Math.round(infoBottom + 8) + 'px');
     }
   }
 
@@ -682,6 +692,13 @@ export class Compositor {
       const rightX = left + fieldW + gap;
       const rightW = Math.max(20, Math.min(side, w - PAUSE_CORNER - rightX));
       this.sideHUD(rightX, top, rightW, Math.max(48, bottom - top), ['next', 'next2'], true);
+      if (this.game) {
+        const highLeft = (this.safeLeft || 0) + pad;
+        const highWidth = Math.max(30, (left - gap - side) - gap - highLeft);
+        this.game.style.setProperty('--high-left', highLeft + 'px');
+        this.game.style.setProperty('--high-width', highWidth + 'px');
+        this.game.style.setProperty('--high-top', top + 'px');
+      }
       return;
     }
     const k = Math.min((h - 2 * pad) / WELL_H, (w - 2 * (58 + pad)) / WELL_W);
@@ -700,6 +717,13 @@ export class Compositor {
     const nearDrop = rightX + rightW > w * .87 - 18;
     const rightBottom = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
     const leftX = Math.max(left - gap - side, (this.safeLeft || 0) + pad);
+    if (this.game) {
+      const highLeft = (this.safeLeft || 0) + pad;
+      const highWidth = Math.max(30, leftX - gap - highLeft);
+      this.game.style.setProperty('--high-left', highLeft + 'px');
+      this.game.style.setProperty('--high-width', highWidth + 'px');
+      this.game.style.setProperty('--high-top', y + 'px');
+    }
     const leftHeight = Math.max(48, bottom - y);
     const rightHeight = Math.max(48, rightBottom - rightY);
     if (this.opponent) {
