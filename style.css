@@ -16,7 +16,7 @@
   --frame-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2748%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27%233cabff%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27%230000b4%27%2F%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%2740%27%20height%3D%2740%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%277%27%20y%3D%277%27%20width%3D%2734%27%20height%3D%2734%27%20fill%3D%27%233cabff%27%2F%3E%3Crect%20x%3D%279%27%20y%3D%279%27%20width%3D%2730%27%20height%3D%2730%27%20fill%3D%27%230000b4%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%2711%27%20width%3D%2726%27%20height%3D%2726%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2716%27%20height%3D%2716%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");
   --bg-block: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%235f0000'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23bc1900'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23ff6d47'/%3E%3C/svg%3E");
   --bg-block-dim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23070c13'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%23101a25'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23162331'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%231e2e40'/%3E%3C/svg%3E");
-  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M3 0h2v2h1v2h2v1H5v3H3V5H0V4h2V2h1z'/%3E%3C/svg%3E");
+  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 6h8V2l6 6-6 6v-4H1z'/%3E%3C/svg%3E");
   --title-art: none;
   --well-image: none;
   --device-safe-top: env(safe-area-inset-top, 0px);
@@ -594,3 +594,31 @@ h1 + .hint { margin-top: -2px; }
   vertical-align: -4px;
 }
 .step-body .step-icon { margin: 0 2px 0 4px; }
+
+/* Экран загрузки ROM: компактный синий заголовок, кнопка-квадрат, большие отступы. */
+#game-title {
+  color: var(--sky);
+  font-size: clamp(12px, 3.4vw, 16px);
+  letter-spacing: .02em;
+}
+#overlay[data-menu="cover"] #cover-screen {
+  gap: clamp(12px, 3.2dvh, 22px);
+}
+#cover-screen #step-rom { margin-top: 2px; }
+#cover-screen .cover-help-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  color: #fff;
+  background: #000;
+  border: 3px solid var(--gold);
+  text-decoration: none;
+  font: 700 clamp(13px, 3.6vw, 16px)/1.2 var(--game-font);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+#cover-screen #cover-legal { margin-top: 10px; }
