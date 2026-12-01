@@ -772,3 +772,68 @@ h1 + .hint { margin-top: -2px; }
 /* В настройках: «Обновить игру» выше, «Другой файл» ниже, с отступом. */
 #update-check { bottom: calc(var(--device-safe-bottom, 0px) + 52px); }
 #settings-footer { bottom: calc(var(--device-safe-bottom, 0px) + 10px); }
+
+/* Планшеты, портрет: меню крупнее, чтобы не терялось на большом экране. */
+@media (orientation: portrait) and (min-width: 700px) {
+  #overlay[data-menu="cover"] #panel,
+  #overlay[data-menu="home"] #panel { width: min(100%, 560px); }
+  #overlay[data-menu="cover"] #art-canvas,
+  #overlay[data-menu="cover"] #art-image,
+  #overlay[data-menu="home"] #art-canvas,
+  #overlay[data-menu="home"] #art-image { width: min(100%, 470px, 42dvh); }
+  #overlay[data-menu="settings"] #panel { width: min(100%, 540px); }
+  .panel .action { min-height: 54px; font-size: clamp(16px, 2.2vw, 19px); }
+  #home-menu .menu { gap: 12px; }
+  #home-menu .support-link { font-size: 14px; min-height: 40px; padding: 8px 20px; }
+}
+
+/* Компактная обложка на невысоких ландшафтных экранах. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #overlay[data-menu="cover"] #panel {
+    width: min(100%, 560px);
+    padding: 6px 12px;
+    gap: 4px;
+    border-width: 14px;
+    border-image-width: 14px;
+  }
+  #overlay[data-menu="cover"] #cover-art {
+    width: auto;
+    max-width: min(100%, 300px);
+    max-height: 34dvh;
+  }
+  #overlay[data-menu="cover"] #game-title { font-size: 14px; }
+  #overlay[data-menu="cover"] .game-subtitle { font-size: 10px; }
+  #overlay[data-menu="cover"] #cover-screen { gap: 4px; }
+  #overlay[data-menu="cover"] #step-rom { min-height: 34px; }
+  #overlay[data-menu="cover"] .cover-help-link {
+    min-height: 32px; padding: 4px 10px; font-size: 12px;
+  }
+  #overlay[data-menu="cover"] #cover-legal { font-size: 10px; margin-top: 2px; }
+  #overlay[data-menu="cover"] .legal-link { font-size: 10px; }
+}
+
+/* Обложка на планшетах: арт крупнее. */
+@media (orientation: portrait) and (min-width: 700px) {
+  #overlay[data-menu="cover"] #cover-art { max-width: min(100%, 440px); }
+}
+
+/* Очень узкие телефоны: тоньше рамка и компактнее панели. */
+@media (orientation: portrait) and (max-width: 380px) {
+  .panel {
+    border-width: 18px;
+    border-image-width: 18px;
+    padding: 8px 8px;
+  }
+  #overlay[data-menu="settings"] #panel {
+    border-width: 12px;
+    border-image-width: 12px;
+    padding: 8px 8px;
+    gap: 5px;
+  }
+  .panel h1 { font-size: 16px; }
+  #overlay[data-menu="settings"] h1 { font-size: 15px; }
+  .panel .action { min-height: 44px; }
+  #update-check { white-space: nowrap; padding: 5px 10px; }
+  #settings-footer { font-size: 12px; }
+}
+#update-check { white-space: nowrap; }

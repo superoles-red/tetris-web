@@ -136,12 +136,13 @@
     ));
     top: min(
       max(
-        calc(100% - (var(--device-safe-bottom, 0px) + var(--key-size) * 3.4 + 112px)),
+        calc(100% - (var(--device-safe-bottom, 0px) + var(--key-size) * 4.6 + 112px)),
         var(--down-avoid-top, 0px)
       ),
       calc(100% - (var(--device-safe-bottom, 0px) + var(--key-size) + 28px) - var(--down-h))
     );
     bottom: auto;
+    transform: none;
     width: var(--down-width, calc(var(--key-height) * 1.25));
     right: var(--down-right, calc(var(--device-safe-right, 0px) + var(--edge)));
     height: var(--down-h);
@@ -161,7 +162,7 @@
 }
 
 @media (orientation: landscape) {
-  .pad { --edge: 8px; --key-height: clamp(44px, 13vh, 54px); }
+  .pad { --edge: 8px; --key-height: clamp(44px, 13vh, 72px); }
   .pad .moves { width: min(28%, 210px); }
   .pad .turns { width: min(28%, 210px); }
   .pad > .down {
@@ -173,5 +174,11 @@
   #game {
     --portrait-drop-width: clamp(56px, 13vw, 86px);
     --portrait-controls-height: clamp(60px, 16vh, 80px);
+  }
+}
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .pad .moves, .pad .turns {
+    width: min(calc(50% - var(--edge) - var(--gap) / 2), 300px);
   }
 }
