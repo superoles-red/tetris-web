@@ -485,3 +485,34 @@ h1 + .hint { margin-top: -2px; }
   #overlay[data-menu="settings"] h1 { font-size: 13px; }
   #overlay[data-menu="settings"] .language-choice button { min-height: 26px; font-size: 11px; }
 }
+
+/* Экран загрузки ROM: одна строка названия, крупная «как найти файл». */
+#step-rom .num { display: none; }
+#game-title { white-space: nowrap; font-size: clamp(15px, 4.4vw, 19px); letter-spacing: .01em; }
+.cover-help-link,
+#cover-help {
+  color: var(--gold);
+  font: 700 clamp(14px, 4.2vw, 18px)/1.3 var(--game-font);
+  letter-spacing: .05em; text-transform: uppercase;
+  padding: 6px 10px; border-bottom: 2px solid var(--gold);
+  align-self: center;
+}
+/* Первый запуск в Safari на iPhone: заставка + инструкция установки. */
+.install-cover-title {
+  white-space: nowrap;
+  font-size: clamp(15px, 4.4vw, 19px);
+  letter-spacing: .01em;
+}
+.install-cover-text {
+  max-width: 30em;
+  margin: 0;
+  color: var(--ice);
+  font: 700 clamp(13px, 3.5vw, 16px)/1.45 var(--game-font);
+  letter-spacing: .02em;
+  text-align: center;
+}
+#install-cover .legal-link {
+  margin-top: 2px;
+  color: var(--stone);
+  font-size: 11px;
+}

@@ -67,13 +67,15 @@ const VIEW_ELEMENTS = {
   'record-confirm': 'record-confirm-menu',
   confirm: 'confirm-menu',
   legal: 'legal-screen',
-  'rom-help': 'rom-help'
+  'rom-help': 'rom-help',
+  'install-cover': 'install-cover'
 };
 const FOCUS_ORDER = {
   cover: 'step-rom', 'install-help': 'install-help-continue',
   home: 'play', setup: 'start', pause: 'resume', settings: 'settings-back',
   records: 'records-back', 'record-edit': 'record-edit-title', 'record-confirm': 'record-confirm-no',
-  confirm: 'confirm-no', legal: 'legal-back', 'rom-help': 'rom-help-back'
+  confirm: 'confirm-no', legal: 'legal-back', 'rom-help': 'rom-help-back',
+  'install-cover': 'install-cover-legal'
 };
 const BUTTON_LABELS = { left: 'ariaLeft', right: 'ariaRight', down: 'ariaDown', a: 'ariaA', b: 'ariaB' };
 const PLATFORM_KEYS = {
@@ -452,8 +454,11 @@ function gameDisplayName() {
 
 function renderCard() {
   const hasRom = Boolean(rom);
-  byId('game-title').textContent = t.gameTitle;
-  byId('game-subtitle').textContent = t.gameSubtitle;
+  const coverTitle = settings.language === 'ru' ? 'ТЕТРИС · TENGEN · ДЕНДИ' : 'TETRIS · TENGEN · DENDY';
+  byId('game-title').textContent = coverTitle;
+  const subtitle = byId('game-subtitle');
+  if (subtitle) { subtitle.textContent = ''; subtitle.hidden = true; }
+  byId('install-cover-heading').textContent = coverTitle;
 
   // До ROM показываем только «шаги»: никакого паспорта и лишних надписей.
   const stepRom = byId('step-rom');
@@ -479,7 +484,6 @@ function renderCard() {
   status.textContent = statusText;
   status.className = 'card-status' + (isError ? ' error' : '');
 
-  byId('cover-note').textContent = !hasRom ? t.coverNoteNoRom : t.coverNoteRom;
 }
 
 function renderHome() {
@@ -520,11 +524,12 @@ function renderPause() {
 // --- меню ------------------------------------------------------------------
 function applyArtVisibility() {
   const animated = view === 'home' && mode === MODE_FULL && engineState === 'ready' && Boolean(rom);
-  const show = animated || (view === 'home' ? Boolean(titleArtUrl) : view === 'cover');
+  const show = animated || (view === 'home' ? Boolean(titleArtUrl)
+    : (view === 'cover' || view === 'install-cover'));
   byId('art').hidden = !show;
   const coverArt = byId('cover-art');
   const placeholder = byId('art-placeholder');
-  const showCoverArt = (view === 'cover' || view === 'rom-help') && Boolean(coverArt);
+  const showCoverArt = (view === 'cover' || view === 'rom-help' || view === 'install-cover') && Boolean(coverArt);
   if (coverArt) coverArt.hidden = !showCoverArt;
   if (placeholder) placeholder.hidden = showCoverArt || Boolean(titleArtUrl) || animated;
   if (showCoverArt) {
@@ -547,7 +552,7 @@ function menu(name, { focus = true } = {}) {
   game.hidden = !inGame;
   game.inert = true;
   const panel = byId('panel');
-  panel.className = (name === 'cover' || name === 'home') ? 'panel cover' : 'panel dialog';
+  panel.className = (name === 'cover' || name === 'home' || name === 'install-cover') ? 'panel cover' : 'panel dialog';
   applyArtVisibility();
   byId('home-settings').hidden = name !== 'home';
   const settingsFooter = byId('settings-footer');
@@ -1718,7 +1723,7 @@ function confirmRun(intent) {
 
 // Правовой экран: доступен с карточки, из меню, паузы и настроек.
 function openLegal() {
-  const from = ['cover', 'home', 'settings', 'pause', 'legal'].includes(view) ? view : 'cover';
+  const from = ['cover', 'home', 'settings', 'pause', 'legal', 'install-cover', 'rom-help'].includes(view) ? view : 'cover';
   legalReturn = from === 'legal' ? legalReturn : from;
   menu('legal');
 }
@@ -1817,6 +1822,7 @@ byId('install-help-back').onclick = () => goHome();
 byId('rom-error-retry').onclick = () => openFilePicker();
 byId('cover-legal').onclick = openLegal;
 byId('cover-help').onclick = () => menu('rom-help');
+byId('install-cover-legal').onclick = openLegal;
 byId('rom-help-back').onclick = () => menu('cover');
 byId('home-legal').onclick = openLegal;
 byId('pause-legal').onclick = openLegal;
@@ -2070,6 +2076,14 @@ async function boot() {
   renderAll();
   updateSplash();
   if (!rom) hideSplash();
+  const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const standalone = navigator.standalone === true
+    || window.matchMedia?.('(display-mode: standalone)')?.matches === true;
+  if (iphone && !standalone) {
+    menu('install-cover');
+    hideSplash();
+    return;
+  }
   if (!rom) {
     menu('cover');
   } else if (!installResolved()) {
