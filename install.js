@@ -20,6 +20,7 @@ export function initInstall({ onStateChange = () => {}, canReload = () => true }
   let registration = null;
   let updateReady = false;
   let reloading = false;
+  let hadController = Boolean(navigator.serviceWorker?.controller);
 
   const standalone = () => Boolean(installed || standaloneQuery?.matches || navigator.standalone === true);
 
@@ -74,7 +75,12 @@ export function initInstall({ onStateChange = () => {}, canReload = () => true }
         });
       };
       watch();
-      reg.addEventListener('updatefound', watch);
+      reg.addEventListener('updatefound', () => {
+        watch();
+        if (hadController) { updateReady = true; notify(); }
+      });
+      // Регулярно проверяем обновления, пока страница открыта.
+      window.setInterval(() => { if (!document.hidden) checkForUpdate(); }, 60000);
       navigator.serviceWorker.ready.then(() => {
         offline = 'ready';
         // Первый запуск: воркер уже контролирует страницу.
@@ -100,6 +106,13 @@ export function initInstall({ onStateChange = () => {}, canReload = () => true }
   }
 
   navigator.serviceWorker?.addEventListener?.('controllerchange', () => {
+    // Первая установка воркера — это не обновление игры, просто запоминаем.
+    if (!hadController) {
+      hadController = true;
+      updateReady = false;
+      notify();
+      return;
+    }
     // Новая версия оболочки вступила в силу. Если игрок в меню и мы ещё
     // не перезагружались — обновляем страницу, чтобы показать свежий UI.
     if (reloading || !canReload()) {

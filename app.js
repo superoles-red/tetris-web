@@ -30,6 +30,7 @@ import { extractNesFromZip, looksLikeZip } from './src/byop/zip.js';
 bindPhoneInsets();
 
 const byId = (id) => document.getElementById(id);
+let updateReloadTimer = 0;
 const runMode = () => (settings.opponent === 'vs' || settings.opponent === 'with' ? settings.opponent : 'solo');
 function modeHighScore() {
   if (!rom) return 0;
@@ -448,12 +449,30 @@ function renderSettingsInstall() {
   container.append(button);
 }
 
+function renderUpdateBanner() {
+  const banner = byId('update-banner');
+  if (!banner) return;
+  const ready = Boolean(installer?.updateReady);
+  banner.hidden = !ready;
+  if (!ready) { clearTimeout(updateReloadTimer); return; }
+  const note = byId('update-banner-note');
+  if (note) note.textContent = view === 'game' ? t.updateInGame : t.updateReloading;
+  // В меню/на обложке обновление применяем сразу — целиком, без переустановки.
+  if (view !== 'game') {
+    clearTimeout(updateReloadTimer);
+    updateReloadTimer = setTimeout(() => { try { location.reload(); } catch { /* закрывается */ } }, 900);
+  }
+}
+
 function renderInstallStatus() {
   if (view === 'cover') renderCard();
   if (view === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (view === 'install-help') renderInstallHelp();
   if (view === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (view === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (view === 'settings') renderSettingsInstall();
   if (view === 'home') renderHome();
 }
@@ -553,7 +572,9 @@ function renderAll() {
   renderPause();
   if (view === 'install-help') renderInstallHelp();
   if (view === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (view === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (view === 'records') renderRecords();
   if (view === 'settings') renderSettings();
 }
@@ -608,10 +629,12 @@ function menu(name, { focus = true } = {}) {
   if (name === 'home') renderHome();
   if (name === 'install-help') renderInstallHelp();
   if (name === 'install-cover') renderInstallCover();
+  renderUpdateBanner();
   if (name === 'settings') renderSettings();
   if (name === 'records') renderRecords();
   if (name === 'pause') renderPause();
   syncMenuMusic();
+  renderUpdateBanner();
   if (name === 'home') startTitleAnimation();
   else stopTitleAnimation();
   updateFastForward();
@@ -665,7 +688,12 @@ function applyMix() {
 function settingsChanged() {
   persistSettings();
   applyMix();
+  // Меню-музыка: playMenuMusic обновляет громкость даже во время игры трека.
+  if (engine && menuMusicUnlocked && isFrontMenu()) {
+    engine.playMenuMusic(settings.musicVolume);
+  }
   for (const refresh of refreshChoices) refresh();
+  renderUpdateBanner();
 }
 
 // --- игровой ввод ----------------------------------------------------------
