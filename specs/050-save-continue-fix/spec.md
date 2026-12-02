@@ -109,11 +109,29 @@ RED 3/11 (`/tmp/save-resume-red.txt`, `/tmp/save-resume-red.json`), GREEN 11/11
 (`/tmp/save-resume-green.txt`, `/tmp/save-resume-green.json`).
 
 **Сдача**: PR [#80](https://github.com/superoles-red/tetris-web/pull/80),
-CI (unit + CPU conformance + differential + build) — зелёный.
+CI (unit + CPU conformance + differential + build) — зелёный; PR влит в `main`
+(мерж-коммит `7c51715`), Pages-деплой — success.
 
+**Проверка на живом сайте после деплоя** (https://superoles-red.github.io/tetris-web/,
+BUILD `ff566ec5ca35`, Chrome headless):
 
+- `saved-run.js` на Pages содержит исправления (`keepInitial`), `app.js` —
+  новый `saveCurrentRun()` без требования `runStart`;
+- `tools/save-resume.mjs` против production-URL: **11/11 PASS** — `savedAt`
+  растёт (`1796179062400 → 1796179072306 → 1796179081293`), `frameCount`
+  1136 → 1619 → 2079, после Continue восстановлена 2-я сессия (`restored=1620`),
+  `initial` цел, 0 pageerror;
+- апгрейд с уже испорченного прошлой версией слота (`initial=null`,
+  `owner='legacy-owner'`): **8/8 PASS** — после Continue автосейв снова пишется
+  (`savedAt`/`frameCount` растут), слот переходит к текущей вкладке, следующий
+  Continue восстанавливает новый прогресс.
+
+Причина «у владельца не работало после фикса»: на момент проверки живой сайт
+собирался из `main` без влитого PR — на Pages был старый `saved-run.js`.
+После мержа и деплоя production-проверка выше пройдена.
 
 **Совместимость.** Поведение спеки 002 (устаревший exit-бэкап чужой партии не
 подменяет Continue и очищается) сохранено — соответствующий юнит-тест PASS;
 сквозные E2E спеки 002 не затрагивались.
+
 
