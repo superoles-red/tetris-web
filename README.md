@@ -95,8 +95,14 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.mjs \
   ROM_PATH=/path/to/game.nes node tools/self-play.mjs
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.mjs \
   ROM_PATH=/path/to/game.nes node tools/ui-audit.mjs
+PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.mjs \
+  ROM_PATH=/path/to/game.nes node tools/save-resume.mjs
 ```
 
 `self-play-test.mjs` проходит партию до game over, вводит имя и проверяет таблицу
 рекордов. `ui-audit.mjs` снимает метрики/скриншоты по титульной рамке, салютам,
-орнаменту меню, рекордам и Continue. Результаты аудита — `/tmp/audit-report.json`.
+орнаменту меню, рекордам и Continue. `save-resume.mjs` проверяет сохранения:
+три цикла «поиграл → вышел → Continue» и рост `savedAt`/чекпоинта слота в
+IndexedDB (баг «сохраняется только первая сессия» ловится как FAIL). Результаты
+аудита — `/tmp/audit-report.json`. Перед всеми тремя нужен поднятый локальный
+сервер (`npm run serve`, `BASE_URL` по умолчанию `http://127.0.0.1:8085/`).
