@@ -14,4 +14,5 @@
       differential — PASS.
 - [x] T006 E2E-сигнатура RED на старом коде зафиксирована (таблица в spec.md,
       `/tmp/save-resume-red-app.txt`) — PASS.
-- [ ] T007 PLANS.md, коммит в `dsh/save-continue-fix`, PR — в работе.
+- [x] T007 PLANS.md, коммит `a31836f` в `dsh/save-continue-fix`, PR
+      [#80](https://github.com/superoles-red/tetris-web/pull/80), CI зелёный — PASS.

@@ -104,6 +104,13 @@ headless, реальный ROM `53970a2b…ab8ea62`): три цикла
 `tools/save-resume.mjs` на порту 8090. Дополнительно exploratory-прогон
 `/tmp/app-save-e2e.mjs` дал ту же картину: `main` — 3/9 PASS
 (`/tmp/app-save-e2e-red.log`), fix — 9/9 PASS (`/tmp/app-save-e2e.log`).
+Независимый повтор стенда на тех же серверах подтвердил те же цифры:
+RED 3/11 (`/tmp/save-resume-red.txt`, `/tmp/save-resume-red.json`), GREEN 11/11
+(`/tmp/save-resume-green.txt`, `/tmp/save-resume-green.json`).
+
+**Сдача**: PR [#80](https://github.com/superoles-red/tetris-web/pull/80),
+CI (unit + CPU conformance + differential + build) — зелёный.
+
 
 
 **Совместимость.** Поведение спеки 002 (устаревший exit-бэкап чужой партии не
