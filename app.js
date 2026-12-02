@@ -1456,7 +1456,9 @@ function readShownLevel(nes) {
 }
 
 function saveCurrentRun(exiting = false) {
-  if (mode !== MODE_FULL || !runStore || !activeRun || !runStart || !engine) return;
+  // runStart нужен только как initial для новой партии; продолженная сессия
+  // (в т.ч. из старого слота, где initial уже был затёрт) обязана сохраняться.
+  if (mode !== MODE_FULL || !runStore || !activeRun || !engine) return;
   const nes = engine.nes;
   if (!isRunScene(readScene(nes))) return;
   const info = {

@@ -1,6 +1,14 @@
 // Сохранение партии для полного режима. Слот один на ROM: данные лежат
 // в IndexedDB под ключом SHA-256, поэтому смена ROM не задевает чужой слот.
 // Плюс синхронная копия для закрытия вкладки (localStorage), как в старом порте.
+//
+// Инварианты слота:
+// - info.owner — вкладка, которой принадлежит партия; save() из другой вкладки
+//   отвергается, поэтому Continue (take) обязан перевести owner на себя;
+// - initial — снапшот старта партии; пишется один раз при первом сохранении и
+//   не затирается периодическими сохранениями (иначе после Continue нечего
+//   восстанавливать как runStart и партия перестаёт сохраняться);
+// - checkpoint — последнее состояние партии для Continue.
 
 const DB_NAME = 'tetris-web-runs';
 const STORE = 'slots';
@@ -75,7 +83,9 @@ export function openSavedRun(sha256) {
   });
 }
 
-class RunStore {
+// Экспортируется для юнит-тестов: хранилище проверяется на фейковой
+// IndexedDB/localStorage без браузера (см. tests/saved-run.test.mjs).
+export class RunStore {
   constructor(db, sha256) {
     this.db = db;
     this.sha256 = sha256;
@@ -114,20 +124,27 @@ class RunStore {
 
   save(info, checkpoint, initial) {
     return this.transaction('readwrite', (store, set) => {
-      const write = () => {
-        store.put({ info, checkpoint, initial: initial ?? null }, this.key);
+      const write = (keepInitial = null) => {
+        store.put({ info, checkpoint, initial: initial ?? keepInitial }, this.key);
         set(info);
       };
       if (initial) {
-        write();
+        write(initial);
         return;
       }
       const request = store.get(this.key);
       request.onsuccess = () => {
         const saved = request.result;
         // Вкладка от заменённой партии не может перезаписать слот.
-        if (!saved?.info || (saved.info.id === info.id && saved.info.owner === info.owner)) write();
-        else set(saved.info ?? null);
+        if (!saved?.info || (saved.info.id === info.id && saved.info.owner === info.owner)) {
+          // Стартовый снапшот пишется только первым сохранением новой партии
+          // (initial приходит лишь тогда). Периодические сохранения обязаны его
+          // сохранять: иначе после Continue runStart = null и партия перестаёт
+          // сохраняться вообще (регрессия «сохраняется только один раз»).
+          write(saved?.info?.id === info.id ? (saved.initial ?? null) : null);
+        } else {
+          set(saved.info ?? null);
+        }
       };
     });
   }
@@ -147,10 +164,12 @@ class RunStore {
         if (picked.staleBackup) clearExitBackup(this.sha256);
         if (!picked.checkpoint) return set(null);
         const info = { ...picked.info, owner };
-        if (picked.consumedOwner !== null) {
-          consumedOwner = picked.consumedOwner;
-          store.put({ ...slot, checkpoint: picked.checkpoint }, this.key);
-        }
+        if (picked.consumedOwner !== null) consumedOwner = picked.consumedOwner;
+        // Continue переводит слот на owner текущей вкладки: именно с этим owner
+        // приложение будет сохранять партию дальше. Если оставить старый owner,
+        // защита от чужой вкладки в save() отвергнет все последующие записи, и
+        // Continue в следующий раз вернёт состояние первой сессии.
+        store.put({ info, checkpoint: picked.checkpoint, initial: picked.initial }, this.key);
         set({ info, checkpoint: picked.checkpoint, initial: picked.initial });
       };
     }).then((result) => {
