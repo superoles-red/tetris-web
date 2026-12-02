@@ -19,7 +19,7 @@ import {
   formatBytes, modeTextKey, MODE_FULL
 } from './src/byop/passport.js';
 import {
-  readScene, enteringInitials, gameOverReady, endGameWait, createSoloStart,
+  readScene, enteringInitials, gameOverReady, endGameWait, createSoloStart, reseedGame,
   isMenuScene, isRunScene, opponentFromRam, SETUP_LEVELS, SETUP_HANDICAPS
 } from './src/byop/full-mode.js';
 import { saveMenuCheckpoint, restoreMenuCheckpoint } from './src/byop/menu-checkpoint.js';
@@ -1427,6 +1427,9 @@ function restart() {
   if (mode !== MODE_FULL || !runStart || !engine) return;
   releaseAll();
   engine.restoreStart(runStart);
+  // В снапшоте старта лежит и seed генератора фигур: без нового seed
+  // картридж повторит прошедшую партию один в один.
+  reseedGame(engine.nes);
   seedRanking(engine.nes, records);
   enterRun('play');
 }
