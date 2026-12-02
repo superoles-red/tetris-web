@@ -130,6 +130,33 @@ export function createSoloStart({ level = 0, handicap = 0, music = 1, mode = 0 }
   };
 }
 
+// Картридж копирует общий 16-битный seed в генераторы игроков при старте
+// партии. Восстановленный стартовый снапшот иначе выдаст ту же самую
+// последовательность фигур. Снапшот снимается ещё во время инициализации,
+// поэтому обновляем и общий seed, и уже скопированные генераторы.
+const RNG_SEED = 0x0034;
+const SAVED_RNG_SEED = 0x005a;
+const PLAYER_RNG_SEEDS = [0x005c, 0x005e];
+
+/** Новый ненулевой seed картриджа; true, если RAM доступна. */
+export function reseedGame(nes, random = Math.random) {
+  const ram = nes?.cpu?.mem;
+  if (!ram) return false;
+  let seed = 0;
+  while (seed === 0) seed = Math.floor(random() * 0x10000);
+  const low = seed & 0xff;
+  const high = seed >>> 8;
+  ram[RNG_SEED] = low;
+  ram[RNG_SEED + 1] = high;
+  ram[SAVED_RNG_SEED] = low;
+  ram[SAVED_RNG_SEED + 1] = high;
+  for (const address of PLAYER_RNG_SEEDS) {
+    ram[address] = low;
+    ram[address + 1] = high;
+  }
+  return true;
+}
+
 /** Меню настроек новой партии для полного режима. */
 export const SETUP_LEVELS = Array.from({ length: 10 }, (_, n) => n);
 export const SETUP_HANDICAPS = [0, 3, 6, 9, 12];
