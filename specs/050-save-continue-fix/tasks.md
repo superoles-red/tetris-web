@@ -16,3 +16,6 @@
       `/tmp/save-resume-red-app.txt`) — PASS.
 - [x] T007 PLANS.md, коммит `a31836f` в `dsh/save-continue-fix`, PR
       [#80](https://github.com/superoles-red/tetris-web/pull/80), CI зелёный — PASS.
+- [x] T008 Влито в `main` (`7c51715`), Pages задеплоен; production-E2E
+      (`tools/save-resume.mjs` против живого URL) 11/11 PASS, апгрейд с
+      испорченного слота 8/8 PASS — PASS.
